@@ -16,6 +16,10 @@ async def test_user_flow_aborts_yaml_only(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
+    assert result["description_placeholders"] == {"doc_url": "https://github.com/pcourbin/ecodevices_rt2"}
+    assert result["description_placeholders"] == {
+        "doc_url": "https://github.com/pcourbin/ecodevices_rt2"
+    }
 
     result2 = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={})
     assert result2["type"] is FlowResultType.ABORT

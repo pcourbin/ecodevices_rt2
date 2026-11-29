@@ -4,13 +4,13 @@
     "step": {
       "user": {
         "title": "GCE Ecodevices RT2",
-        "description": "La configuration de l'intégration se fait via le fichier configuration.yaml. Voir la documentation pour plus d'informations : https://github.com/pcourbin/ecodevices_rt2."
+        "description": "La configuration de l'intégration se fait via le fichier configuration.yaml. Voir la documentation pour plus d'informations : {doc_url}."
       }
     }
   },
   "entity": {
     "climate": {
-      "climate__x4fp": {
+      "climate_x4fp": {
         "state_attributes": {
           "preset_mode": {
             "state": {

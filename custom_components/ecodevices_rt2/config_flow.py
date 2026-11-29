@@ -27,6 +27,10 @@ class IpxConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_show_form(
                 step_id="user",
                 data_schema=vol.Schema({}),
+                description_placeholders={"doc_url": "https://github.com/pcourbin/ecodevices_rt2"},
+                description_placeholders={
+                    "doc_url": "https://github.com/pcourbin/ecodevices_rt2"
+                },
                 errors={},
             )
         return self.async_abort(reason="yaml_only")

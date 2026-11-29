@@ -41,7 +41,7 @@ class Climate_X4FP(EcoDevicesRT2Device, ClimateEntity):
     _attr_supported_features = (
         ClimateEntityFeature.PRESET_MODE | ClimateEntityFeature.TURN_OFF | ClimateEntityFeature.TURN_ON
     )
-    _attr_translation_key = "climate__x4fp"
+    _attr_translation_key = "climate_x4fp"
 
     RT2_TO_HA_STATE = {
         0: PRESET_COMFORT,
