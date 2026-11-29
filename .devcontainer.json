@@ -1,6 +1,6 @@
 {
-  "name": "ludeeus/integration_blueprint",
-  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "name": "GCE Ecodevices RT2",
+  "image": "mcr.microsoft.com/devcontainers/python:3.14",
   "postCreateCommand": "scripts/setup",
   "forwardPorts": [8123],
   "portsAttributes": {
@@ -30,12 +30,12 @@
         "python.defaultInterpreterPath": "/usr/local/bin/python",
         "[python]": {
           "editor.defaultFormatter": "charliermarsh.ruff"
-        }
+        },
+        "python.testing.pytestArgs": ["tests"],
+        "python.testing.unittestEnabled": false,
+        "python.testing.pytestEnabled": true
       }
     }
   },
-  "remoteUser": "vscode",
-  "features": {
-    "golang": "latest"
-  }
+  "remoteUser": "vscode"
 }

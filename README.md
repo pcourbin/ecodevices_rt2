@@ -1,52 +1,56 @@
 [![License][license-shield]](LICENSE)
-[![hacs][hacsbadge]][hacs]
+[![HACS][hacsbadge]][hacs]
 [![Community Forum][forum-shield]][forum]
 [![pre-commit][pre-commit-shield]][pre-commit]
-[![Black][black-shield]][black]
+[![Ruff][ruff-shield]][ruff]
 [![Project Maintenance][maintenance-shield]][user_profile]
 [![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
 
 # [GCE Ecodevices RT2](http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html) component for [Home Assistant](https://www.home-assistant.io/)
 
-This is a _custom component_ for [Home Assistant](https://www.home-assistant.io/) for [GCE Ecodevices RT2](http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html).
+This is a *custom component* for [Home Assistant](https://www.home-assistant.io/) for [GCE Ecodevices RT2](http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html). This work is based on the work of [Aohzan ipx800](https://github.com/Aohzan/ipx800).
+It uses the Python package [pyecodevices_rt2](https://github.com/pcourbin/pyecodevices_rt2) to call the [GCE Ecodevices RT2 API](https://forum.gce-electronics.com/uploads/default/original/2X/1/1471f212a720581eb3a04c5ea632bb961783b9a0.pdf).
 
-If you have:
+> **Note:** Code maintenance and updates in this repository now make use of AI/LLM coding tools, reviewed and tested by the maintainer.
 
-- [GCE Ecodevices RT2](http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html), this package is for you.
-- [GCE Ecodevices](http://gce-electronics.com/fr/carte-relais-ethernet-module-rail-din/409-teleinformation-ethernet-ecodevices.html), see the great work of [Aohzan](https://github.com/Aohzan/ecodevices)
-- [GCE IPX800 V4](https://www.gce-electronics.com/fr/carte-relais-ethernet-module-rail-din/1483-domotique-ethernet-webserver-ipx800-v4-3760309690001.html), see the great work of [Aohzan](https://github.com/Aohzan/ipx800)
+- [GCE Ecodevices RT2](http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html), this repository is for you.
+- [GCE Ecodevices](http://gce-electronics.com/fr/carte-relais-ethernet-module-rail-din/409-teleinformation-ethernet-ecodevices.html), see the great work of [Aohzan ecodevices](https://github.com/Aohzan/ecodevices).
+- [GCE IPX800 V4](https://www.gce-electronics.com/fr/carte-relais-ethernet-module-rail-din/1483-domotique-ethernet-webserver-ipx800-v4-3760309690001.html), see the great work of [Aohzan ipx800](https://github.com/Aohzan/ipx800).
 
-{% if not installed %}
+## Documentation
 
-### Installation
+See https://pcourbin.github.io/ecodevices_rt2
 
-1. Click install.
-2. In the HA UI go to "Configuration" -> "Integrations" click "+" and search for "Ecodevices RT2".
-
-{% endif %}
-
-### [Docs (installation, config, and issues)](https://pcourbin.github.io/ecodevices_rt2)
-
-### Features
+## Features
 
 - Add Counter as sensor (Index and Price)
-- Add Digital Input as sensor
+- Add Digital Input as binary_sensor
 - Add EnOcean device as sensor, switch or light
-- Add Post/SubPost ad sensor (Index, IndexDay, Price, PriceDay and InstantPower)
+- Add Post/SubPost as sensor (Index, IndexDay, Price, PriceDay and Instant)
 - Add Relay as switch or light
 - Add SupplierIndex as sensor (Index and Price)
-- Add Toroid as sensor (Consumption/Production Index and Price)
+- Add Toroid as sensor (Index and Price)
 - Add Virtual Output as switch or light
 - Add X4FP (Heater) as climate or switch
 - Add XTHL as sensor (Temperature, Humidity and Luminance)
 - Add any sensor/actuator from your EcoRT2 from [Ecodevices RT2 API](https://gce.ovh/wiki/index.php?title=API_EDRT) (or [PDF](https://forum.gce-electronics.com/uploads/default/original/2X/1/1471f212a720581eb3a04c5ea632bb961783b9a0.pdf))
 
+## Installation
+
+1. Install via HACS (search for **Ecodevices RT2**).
+2. Configure your EcoDevices RT2 gateway(s) in `configuration.yaml` (see examples below) and restart Home Assistant.
+
+> **Minimum Home Assistant version:** `2026.11.0`
+
+## Full Example
+
 ```yaml
 ecodevices_rt2:
   - name: EcoRT2
     host: "192.168.0.20"
-    port: 80 # Optional
+    port: 80 # Optional, default: 80
     api_key: !secret rt2_api_key
+    update_after_switch: 0.1 # Optional, default: 0.1 (seconds)
     scan_interval: 15
     devices:
       #### API Example
@@ -56,8 +60,9 @@ ecodevices_rt2:
         api_get: "Index"
         api_get_value: "All"
         api_get_entry: "Index_TI1"
-        device_class: "power"
-        unit_of_measurement: "kWh"
+        device_class: "energy"
+        unit_of_measurement: "Wh"
+        state_class: "total_increasing"
         icon: "mdi:flash"
       - name: EnOcean Switch 1 (from API)
         type: "api"
@@ -85,6 +90,7 @@ ecodevices_rt2:
         type: "enocean" # Using default component `sensor`
         id: 1
         unit_of_measurement: "°C"
+        device_class: "temperature"
         icon: mdi:thermometer
       - name: EnOcean Switch 1
         type: "enocean"
@@ -106,7 +112,7 @@ ecodevices_rt2:
 
       #### Relay Example
       - name: Relay 1
-        type: "relay" # Using default component `sensor`
+        type: "relay" # Using default component `switch`
         id: 1
       - name: Relay 2 as Light
         type: "relay"
@@ -119,7 +125,7 @@ ecodevices_rt2:
         id: 1
 
       #### Toroid Example
-      - name: Toroid 1 # 4 sensors: 2 Consumption + 2 Production
+      - name: Toroid 1 # 2 sensors
         type: "toroid"
         id: 1
       - name: Toroid 5 # 2 sensors
@@ -128,7 +134,7 @@ ecodevices_rt2:
 
       #### VirtualOutput Example
       - name: Virtual Output 1
-        type: "virtualoutput" # Using default component `sensor`
+        type: "virtualoutput" # Using default component `switch`
         id: 1
       - name: Virtual Output 2 as Light
         type: "virtualoutput"
@@ -148,10 +154,37 @@ ecodevices_rt2:
         zone: 2
 
       #### XTHL Example
-      - name: XHTL 1
+      - name: XTHL 1
         type: "xthl"
         id: 1
 ```
+
+## Multiple Gateways Example
+
+To configure multiple EcoDevices RT2 gateways, list each gateway under `ecodevices_rt2:` with a unique `name` and `host` (and preferably distinct device names):
+
+```yaml
+ecodevices_rt2:
+  - name: EcoRT2 House
+    host: "192.168.0.20"
+    api_key: !secret rt2_house_api_key
+    devices:
+      - name: House Relay 1
+        type: "relay"
+        id: 1
+  - name: EcoRT2 Garage
+    host: "192.168.0.21"
+    api_key: !secret rt2_garage_api_key
+    devices:
+      - name: Garage Relay 1
+        type: "relay"
+        id: 1
+```
+
+## Credits
+
+This work is inspired by the work of [Aohzan ipx800](https://github.com/Aohzan/ipx800).
+This repo structure was inspired by [oncleben31/cookiecutter-homeassistant-custom-component](https://github.com/oncleben31/cookiecutter-homeassistant-custom-component) project template created with [Cookiecutter](https://github.com/audreyr/cookiecutter).
 
 [license-shield]: https://img.shields.io/github/license/pcourbin/ecodevices_rt2.svg
 [hacs]: https://hacs.xyz
@@ -160,8 +193,8 @@ ecodevices_rt2:
 [forum]: https://community.home-assistant.io/
 [pre-commit]: https://github.com/pre-commit/pre-commit
 [pre-commit-shield]: https://img.shields.io/badge/pre--commit-enabled-brightgreen
-[black]: https://github.com/psf/black
-[black-shield]: https://img.shields.io/badge/code%20style-black-000000.svg
+[ruff]: https://github.com/astral-sh/ruff
+[ruff-shield]: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
 [maintenance-shield]: https://img.shields.io/badge/maintainer-%40pcourbin-blue.svg
 [buymecoffee]: https://www.buymeacoffee.com/pcourbin
 [buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg

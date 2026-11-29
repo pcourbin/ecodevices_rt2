@@ -2,6 +2,27 @@
 History
 =======
 
+2.3.0b0 (beta) (2026-11-29)
+------------------------------
+
+* Upgrade ``pyecodevices-rt2`` dependency to ``2.0.0`` (``port`` property, session ``close()`` on unload, thread-safe cache)
+* Minimum Home Assistant version set to ``2026.11.0`` in ``hacs.json``
+* Home Assistant 2025/2026+ compatibility & deprecation fixes:
+    * Migrate ``entry.runtime_data`` (replacing ``hass.data[DOMAIN]``) and ``async_unload_platforms``
+    * Replace deprecated ``via_device`` with ``via_device_id`` in ``DeviceInfo``
+    * Replace ``ClimateEntity.temperature_unit`` with ``native_temperature_unit``, remove obsolete ``_enable_turn_on_off_backwards_compatibility``, and fix ``supported_features`` (``PRESET_MODE | TURN_ON | TURN_OFF``)
+    * Migrate ``SensorEntity`` to ``native_value`` / ``native_unit_of_measurement`` and use ``SensorStateClass.TOTAL`` for ``SensorDeviceClass.MONETARY`` sensors
+    * Remove deprecated ``HANDLERS.register``, ``CONNECTION_CLASS`` and ``add_update_listener`` conflict in config flow
+    * Remove unused ``dhcp`` dependency and sort ``manifest.json`` keys for ``hassfest``
+* Bugfixes:
+    * Isolate ``pyecodevices_rt2`` cache and ``runtime_data`` per gateway for reliable multi-gateway support
+    * Fix ``self._name`` ``AttributeError`` in logs, ``Switch_EcoDevicesRT2.get_status`` stub name, ``BinarySensor_DigitalInput`` cache usage, and ``cached_ms=0`` on API switch/light commands
+    * Reflect coordinator and entity availability properly on errors
+* Documentation & tooling:
+    * Migrate ``README.rst`` / ``info.md`` to ``README.md`` for HACS / HA Marketplace and document multi-gateway setup
+    * Update development/test environment to Python 3.14, Home Assistant ``2026.11.3``, ``pytest-homeassistant``, ``ruff``, and ``docker-compose.test.yaml``
+    * Add automated test suite under ``tests/`` (including v2.2.10 -> 2.3.0 upgrade test) and GitHub Actions workflow
+
 2.2.10 (2025-01-04)
 -------------------------
 

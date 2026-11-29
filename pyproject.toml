@@ -1,0 +1,41 @@
+[tool.ruff]
+target-version = "py314"
+line-length = 119
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "UP",
+    "B",
+    "SIM",
+]
+ignore = [
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+force-single-line = true
+force-sort-within-sections = true
+known-first-party = ["custom_components.ecodevices_rt2"]
+combine-as-imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"custom_components/ecodevices_rt2/*/__init__.py" = ["I001"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-p no:respx -qq --cov=custom_components.ecodevices_rt2 --cov-report=term-missing"
+console_output_style = "count"
+
+[tool.coverage.run]
+branch = false
+source = ["custom_components/ecodevices_rt2"]
+
+[tool.coverage.report]
+show_missing = true

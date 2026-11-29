@@ -3,18 +3,18 @@
   "config": {
     "step": {
       "user": {
-        "description": "Setup have to be done from configuration.yaml. See documentation: https://github.com/pcourbin/ecodevices_rt2."
+        "description": "Setup has to be done from configuration.yaml. See documentation: {doc_url}."
       }
     }
   },
   "entity": {
     "climate": {
-      "climate__x4fp": {
+      "climate_x4fp": {
         "state_attributes": {
           "preset_mode": {
             "state": {
-              "Comfort-1": "Comfort -1",
-              "Comfort-2": "Comfort -2"
+              "comfort-1": "Comfort -1",
+              "comfort-2": "Comfort -2"
             }
           }
         }
