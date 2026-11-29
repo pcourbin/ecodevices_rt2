@@ -65,6 +65,7 @@ class Light_EcoDevicesRT2(EcoDevicesRT2Device, LightEntity):
         except Exception as err:
             _LOGGER.error("Device data not retrieved %s: %s", self.name, err)
             self._available = False
+            self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the light off and request refresh."""
@@ -77,6 +78,7 @@ class Light_EcoDevicesRT2(EcoDevicesRT2Device, LightEntity):
         except Exception as err:
             _LOGGER.error("Device data not retrieved %s: %s", self.name, err)
             self._available = False
+            self.async_write_ha_state()
 
     def get_status(self, cached_ms: int | None = None) -> bool | None:
         """Get light status."""

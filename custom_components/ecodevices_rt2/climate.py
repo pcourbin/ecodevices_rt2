@@ -2,19 +2,15 @@
 
 import logging
 
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from . import EcoDevicesRT2ConfigEntry
 from .climates import Climate_X4FP
-from .const import CONF_DEVICES
 from .const import CONF_MODULE_ID
 from .const import CONF_TYPE
 from .const import CONF_ZONE_ID
-from .const import CONTROLLER
-from .const import COORDINATOR
-from .const import DOMAIN
-from .const import PARENT_DEVICE_ID
 from .const import TYPE_X4FP
 
 _LOGGER = logging.getLogger(__name__)
@@ -22,15 +18,15 @@ _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
+    entry: EcoDevicesRT2ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the GCE Ecodevices RT2 climates."""
-    entry_data = hass.data[DOMAIN][entry.entry_id]
-    controller = entry_data[CONTROLLER]
-    coordinator = entry_data[COORDINATOR]
-    parent_device_id = entry_data[PARENT_DEVICE_ID]
-    devices = entry_data[CONF_DEVICES]["climate"]
+    runtime_data = entry.runtime_data
+    controller = runtime_data.controller
+    coordinator = runtime_data.coordinator
+    parent_device_id = runtime_data.parent_device_id
+    devices = runtime_data.devices[Platform.CLIMATE]
 
     entities = [
         Climate_X4FP(

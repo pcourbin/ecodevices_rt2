@@ -62,6 +62,7 @@ class Switch_EcoDevicesRT2(EcoDevicesRT2Device, SwitchEntity):
         except Exception as err:
             _LOGGER.error("Device data not retrieved %s: %s", self.name, err)
             self._available = False
+            self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the switch off and request refresh."""
@@ -74,6 +75,7 @@ class Switch_EcoDevicesRT2(EcoDevicesRT2Device, SwitchEntity):
         except Exception as err:
             _LOGGER.error("Device data not retrieved %s: %s", self.name, err)
             self._available = False
+            self.async_write_ha_state()
 
     def get_status(self, cached_ms: int | None = None) -> bool | None:
         """Get switch status."""

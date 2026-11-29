@@ -1,5 +1,6 @@
 """Support for the GCE Ecodevices RT2."""  # fmt: skip
 
+from dataclasses import dataclass
 from datetime import timedelta
 import logging
 
@@ -58,12 +59,9 @@ from .const import CONF_UNIT_PRICE
 from .const import CONF_UNIT_TEMPERATURE
 from .const import CONF_UPDATE_AFTER_SWITCH
 from .const import CONF_ZONE_ID
-from .const import CONTROLLER
-from .const import COORDINATOR
 from .const import DEFAULT_SCAN_INTERVAL
 from .const import DEFAULT_UPDATE_AFTER_SWITCH
 from .const import DOMAIN
-from .const import PARENT_DEVICE_ID
 from .const import TYPE_API
 
 PLATFORMS = [
@@ -73,6 +71,20 @@ PLATFORMS = [
     Platform.BINARY_SENSOR,
     Platform.LIGHT,
 ]
+
+
+@dataclass
+class EcoDevicesRT2RuntimeData:
+    """Runtime data for a GCE Ecodevices RT2 config entry."""
+
+    name: str
+    controller: EcoDevicesRT2
+    coordinator: DataUpdateCoordinator
+    devices: dict[str, list[dict]]
+    parent_device_id: str
+
+
+type EcoDevicesRT2ConfigEntry = ConfigEntry[EcoDevicesRT2RuntimeData]
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -133,8 +145,6 @@ CONFIG_SCHEMA = vol.Schema(
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Set up the GCE Ecodevices RT2 from config file."""
-    hass.data.setdefault(DOMAIN, {})
-
     if DOMAIN in config:
         for gateway in config[DOMAIN]:
             hass.async_create_task(
@@ -143,9 +153,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_setup_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry) -> bool:
     """Set up the GCE Ecodevices RT2."""
-    hass.data.setdefault(DOMAIN, {})
 
     ecort2 = EcoDevicesRT2(
         host=entry.data[CONF_HOST],
@@ -215,35 +224,33 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         configuration_url=f"http://{entry.data[CONF_HOST]}:{entry.data[CONF_PORT]}",
     )
 
-    hass.data[DOMAIN][entry.entry_id] = {
-        CONF_NAME: entry.data[CONF_NAME],
-        CONTROLLER: ecort2,
-        COORDINATOR: coordinator,
-        CONF_DEVICES: {},
-        PARENT_DEVICE_ID: parent_device.id,
-    }
-
     if CONF_DEVICES not in entry.data:
         _LOGGER.warning(
             "No devices configuration found for the GCE Ecodevices RT2 %s",
             entry.data[CONF_NAME],
         )
 
+    devices_by_platform = {}
     for component in PLATFORMS:
         _LOGGER.debug("Load component %s.", component)
-        hass.data[DOMAIN][entry.entry_id][CONF_DEVICES][component] = filter_device_list(devices, component)
+        devices_by_platform[component] = filter_device_list(devices, component)
+
+    entry.runtime_data = EcoDevicesRT2RuntimeData(
+        name=entry.data[CONF_NAME],
+        controller=ecort2,
+        coordinator=coordinator,
+        devices=devices_by_platform,
+        parent_device_id=parent_device.id,
+    )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry) -> bool:
     """Unload a config entry."""
-    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
-        hass.data[DOMAIN].pop(entry.entry_id, None)
-
-    return unload_ok
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
 def build_device_list(devices_config: list) -> list:

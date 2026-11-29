@@ -153,5 +153,7 @@ class Climate_X4FP(EcoDevicesRT2Device, ClimateEntity):
         except Exception as err:
             _LOGGER.error("Device data not retrieved %s: %s", self.name, err)
             self._available = False
+            self.async_write_ha_state()
+            return
 
         await self.coordinator.async_request_refresh()

@@ -187,11 +187,19 @@ async def test_climate_services_and_errors(
         assert mock_x4fp.return_value.mode == 3
 
         mock_x4fp.return_value.get_mode.return_value = 3
-        await hass.data[DOMAIN][entry.entry_id]["coordinator"].async_refresh()
+        await entry.runtime_data.coordinator.async_refresh()
         await hass.async_block_till_done()
         state = hass.states.get("climate.heater_z1")
         assert state.state == HVACMode.OFF
         assert state.attributes[ATTR_PRESET_MODE] == PRESET_NONE
+
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_HVAC_MODE,
+            {ATTR_ENTITY_ID: "climate.heater_z1", ATTR_HVAC_MODE: HVACMode.HEAT},
+            blocking=True,
+        )
+        assert mock_x4fp.return_value.mode == 0
 
         # Simulate EcoDevicesRT2RequestError on mode set (logs using self.name without AttributeError)
         type(mock_x4fp.return_value).mode = property(
@@ -204,6 +212,24 @@ async def test_climate_services_and_errors(
             {ATTR_ENTITY_ID: "climate.heater_z1", ATTR_PRESET_MODE: PRESET_ECO},
             blocking=True,
         )
+
+        # Simulate generic exception on mode set and get_mode
+        type(mock_x4fp.return_value).mode = property(
+            fget=lambda self: 0,
+            fset=lambda self, val: (_ for _ in ()).throw(RuntimeError("boom")),
+        )
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_PRESET_MODE,
+            {ATTR_ENTITY_ID: "climate.heater_z1", ATTR_PRESET_MODE: PRESET_ECO},
+            blocking=True,
+        )
+        assert hass.states.get("climate.heater_z1").state == "unavailable"
+
+        mock_x4fp.return_value.get_mode.side_effect = RuntimeError("read boom")
+        await entry.runtime_data.coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get("climate.heater_z1").state == "unavailable"
 
 
 async def test_allow_zero_false_returns_unknown(
@@ -230,3 +256,183 @@ async def test_allow_zero_false_returns_unknown(
 
         assert hass.states.get("sensor.subpost_2_index").state == "unknown"
         assert hass.states.get("sensor.subpost_2_instant").state == "unknown"
+
+
+async def test_entity_error_branches_and_base_fallbacks(
+    hass: HomeAssistant, mock_ecort2: MagicMock, sample_entry_data: dict
+) -> None:
+    """Test error handling branches, allow_zero=False on remaining sensors, and base stubs."""
+    from custom_components.ecodevices_rt2.binarysensors import BinarySensor_EcoDevicesRT2
+    from custom_components.ecodevices_rt2.climates import Climate_X4FP
+    from custom_components.ecodevices_rt2.lights import Light_EcoDevicesRT2
+    from custom_components.ecodevices_rt2.sensors import Sensor_EcoDevicesRT2
+    from custom_components.ecodevices_rt2.switches import Switch_EcoDevicesRT2
+
+    # Prepare allow_zero=False sensors + state_class-only sensors without device_class
+    devices = [
+        {
+            "name": "API Zero",
+            "type": "api",
+            "component": "sensor",
+            "api_get": "G",
+            "api_get_value": "V",
+            "api_get_entry": "E",
+            "allow_zero": False,
+            "state_class": "measurement",
+            "instant_icon": "mdi:gauge",
+            "instant_unit_of_measurement": "pts",
+        },
+        {
+            "name": "API Total",
+            "type": "api",
+            "component": "sensor",
+            "api_get": "G",
+            "api_get_value": "V",
+            "api_get_entry": "E2",
+            "state_class": "total_increasing",
+            "index_icon": "mdi:counter",
+        },
+        {"name": "Counter Zero", "type": "counter", "id": 2, "allow_zero": False},
+        {"name": "Eno Zero", "type": "enocean", "id": 2, "allow_zero": False},
+        {"name": "Supplier Zero", "type": "supplierindex", "id": 2, "allow_zero": False},
+        {"name": "Toroid Zero", "type": "toroid", "id": 2, "allow_zero": False},
+        {"name": "XTHL Zero", "type": "xthl", "id": 2, "allow_zero": False},
+        {"name": "Relay Err", "type": "relay", "id": 3},
+        {"name": "Light Err", "type": "relay", "component": "light", "id": 4},
+        {"name": "DI Err", "type": "digitalinput", "id": 2},
+        {"name": "Heater Err", "type": "x4fp", "module": 1, "zone": 3},
+    ]
+    data = {**sample_entry_data, "devices": devices}
+
+    with (
+        patch("custom_components.ecodevices_rt2.sensors.sensor_counter.Counter") as m_counter,
+        patch("custom_components.ecodevices_rt2.sensors.sensor_enocean.EnOceanSensor") as m_eno,
+        patch("custom_components.ecodevices_rt2.sensors.sensor_supplierindex.SupplierIndex") as m_sup,
+        patch("custom_components.ecodevices_rt2.sensors.sensor_toroid.Toroid") as m_tor,
+        patch("custom_components.ecodevices_rt2.sensors.sensor_xthl.XTHL") as m_xthl,
+        patch("custom_components.ecodevices_rt2.switches.switch_relay.Relay") as m_sw_relay,
+        patch("custom_components.ecodevices_rt2.lights.light_relay.Relay") as m_lt_relay,
+        patch("custom_components.ecodevices_rt2.binarysensors.binarysensor_digitalinput.DigitalInput") as m_di,
+    ):
+        mock_ecort2.get.side_effect = None
+        mock_ecort2.get.return_value = 0
+        m_counter.return_value.get_value.return_value = 0
+        m_counter.return_value.get_price.return_value = 0
+        m_eno.return_value.get_value.return_value = 0
+        m_sup.return_value.get_value.return_value = 0
+        m_sup.return_value.get_price.return_value = 0
+        m_tor.return_value.get_value.return_value = 0
+        m_tor.return_value.get_price.return_value = 0
+        m_xthl.return_value.get_temperature.return_value = 0
+        m_xthl.return_value.get_humidity.return_value = 0
+        m_xthl.return_value.get_luminosity.return_value = 0
+
+        m_sw_relay.return_value.get_status.side_effect = RuntimeError("sw read")
+        m_sw_relay.return_value.on.return_value = False
+        m_sw_relay.return_value.off.side_effect = RuntimeError("sw off")
+        m_lt_relay.return_value.get_status.side_effect = RuntimeError("lt read")
+        m_lt_relay.return_value.on.return_value = False
+        m_lt_relay.return_value.off.side_effect = RuntimeError("lt off")
+        m_di.return_value.get_status.side_effect = RuntimeError("di read")
+
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="EcoRT2",
+            data=data,
+            unique_id=f"{DOMAIN}, EcoRT2",
+        )
+        entry.add_to_hass(hass)
+
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert hass.states.get("sensor.api_zero").state == "unknown"
+        assert hass.states.get("sensor.counter_zero_index").state == "unknown"
+        assert hass.states.get("sensor.counter_zero_price").state == "unknown"
+        assert hass.states.get("sensor.eno_zero").state == "unknown"
+        assert hass.states.get("sensor.supplier_zero_index").state == "unknown"
+        assert hass.states.get("sensor.supplier_zero_price").state == "unknown"
+        assert hass.states.get("sensor.toroid_zero_index").state == "unknown"
+        assert hass.states.get("sensor.toroid_zero_price").state == "unknown"
+        assert hass.states.get("sensor.xthl_zero_temperature").state == "unknown"
+        assert hass.states.get("sensor.xthl_zero_humidity").state == "unknown"
+        assert hass.states.get("sensor.xthl_zero_luminance").state == "unknown"
+
+        assert hass.states.get("switch.relay_err").state == "off"
+        assert hass.states.get("light.light_err").state == "off"
+        assert hass.states.get("binary_sensor.di_err").state == "off"
+
+        # A subsequent coordinator refresh reflects _available=False set during failed read
+        await entry.runtime_data.coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get("switch.relay_err").state == "unavailable"
+        assert hass.states.get("light.light_err").state == "unavailable"
+        assert hass.states.get("binary_sensor.di_err").state == "unavailable"
+
+        # Exercise switch/light turn_on returning False and turn_off raising
+        await hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: "switch.relay_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: "switch.relay_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            LIGHT_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: "light.light_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            LIGHT_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: "light.light_err"}, blocking=True
+        )
+
+        # Exercise turn_on raising and turn_off returning False as well
+        m_sw_relay.return_value.on.side_effect = RuntimeError("sw on")
+        m_sw_relay.return_value.off.side_effect = None
+        m_sw_relay.return_value.off.return_value = False
+        m_lt_relay.return_value.on.side_effect = RuntimeError("lt on")
+        m_lt_relay.return_value.off.side_effect = None
+        m_lt_relay.return_value.off.return_value = False
+
+        await hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: "switch.relay_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            SWITCH_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: "switch.relay_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            LIGHT_DOMAIN, SERVICE_TURN_ON, {ATTR_ENTITY_ID: "light.light_err"}, blocking=True
+        )
+        await hass.services.async_call(
+            LIGHT_DOMAIN, SERVICE_TURN_OFF, {ATTR_ENTITY_ID: "light.light_err"}, blocking=True
+        )
+
+        # Exercise sensor native_value exception branch
+        m_eno.return_value.get_value.side_effect = RuntimeError("sensor read")
+        await entry.runtime_data.coordinator.async_refresh()
+        await entry.runtime_data.coordinator.async_refresh()
+        await hass.async_block_till_done()
+        assert hass.states.get("sensor.eno_zero").state == "unavailable"
+
+        # Exercise unsupported preset_mode guard on Climate_X4FP
+        climate = Climate_X4FP(
+            {"name": "Test", "type": "x4fp", "component": "climate"},
+            mock_ecort2,
+            entry.runtime_data.coordinator,
+            1,
+            1,
+        )
+        climate.hass = hass
+        await climate.async_set_preset_mode("invalid_preset")
+
+        # Exercise base entity stub methods directly
+        base_cfg = {"name": "Base", "type": "api", "component": "sensor"}
+        base_bs = BinarySensor_EcoDevicesRT2(base_cfg, mock_ecort2, entry.runtime_data.coordinator)
+        base_lt = Light_EcoDevicesRT2(base_cfg, mock_ecort2, entry.runtime_data.coordinator)
+        base_sw = Switch_EcoDevicesRT2(base_cfg, mock_ecort2, entry.runtime_data.coordinator)
+        base_sn = Sensor_EcoDevicesRT2(hass, base_cfg, mock_ecort2, entry.runtime_data.coordinator)
+        assert base_bs.get_status() is None
+        assert base_lt.get_status() is None
+        assert base_lt.set_on() is False
+        assert base_lt.set_off() is False
+        assert base_sw.get_status() is None
+        assert base_sw.set_on() is False
+        assert base_sw.set_off() is False
+        assert base_sn.get_property() is None

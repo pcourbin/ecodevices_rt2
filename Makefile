@@ -40,8 +40,9 @@ clean-test: ## remove test and coverage artifacts
 	rm -fr htmlcov/
 	rm -fr .pytest_cache
 
-lint: ## check style with pre-commit (flake8, black, etc.)
-	pre-commit run --all-files
+lint: ## check style with ruff
+	ruff check .
+	ruff format --check .
 
 test: ## run tests quickly with the default Python
 	pytest
@@ -50,9 +51,7 @@ test-all: ## run tests on every Python version with tox
 	tox
 
 coverage: ## check code coverage quickly with the default Python
-	coverage run --source custom_components/ecodevices_rt2 -m pytest
-	coverage report -m
-	coverage html
+	pytest --cov-report=html
 	$(BROWSER) htmlcov/index.html
 
 coverage-publish: SHELL:=/bin/bash ## push coverage results on https://codecov.io/. Define 'CODECOV_TOKEN="MYTOKEN"' in .env file

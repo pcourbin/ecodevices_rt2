@@ -12,9 +12,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from requests.exceptions import Timeout
 
 from custom_components.ecodevices_rt2 import build_device_list
-from custom_components.ecodevices_rt2.const import CONTROLLER
 from custom_components.ecodevices_rt2.const import DOMAIN
-from custom_components.ecodevices_rt2.const import PARENT_DEVICE_ID
 
 
 async def test_async_setup_yaml_import(hass: HomeAssistant, mock_ecort2: MagicMock) -> None:
@@ -70,8 +68,8 @@ async def test_setup_and_unload_multiple_entries(
     await hass.async_block_till_done()
 
     assert entry1.state is ConfigEntryState.NOT_LOADED
-    assert entry1.entry_id not in hass.data[DOMAIN]
-    assert entry2.entry_id in hass.data[DOMAIN]
+    assert entry2.state is ConfigEntryState.LOADED
+    assert entry2.runtime_data.name == "EcoRT2_2"
 
 
 async def test_setup_entry_connection_error(
@@ -152,7 +150,7 @@ async def test_coordinator_update_failed_marks_entities_unavailable(
     assert hass.states.get("switch.relay_1").state == "on"
 
     mock_ecort2.get_all_cached.side_effect = EcoDevicesRT2ConnectError("auth error")
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    coordinator = entry.runtime_data.coordinator
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
@@ -238,13 +236,13 @@ async def test_multiple_gateways_yaml_with_devices_and_isolated_caches(
         assert set(entries.keys()) == {"EcoRT2 House", "EcoRT2 Garage"}
         assert all(e.state is ConfigEntryState.LOADED for e in entries.values())
 
-        house_data = hass.data[DOMAIN][entries["EcoRT2 House"].entry_id]
-        garage_data = hass.data[DOMAIN][entries["EcoRT2 Garage"].entry_id]
+        house_data = entries["EcoRT2 House"].runtime_data
+        garage_data = entries["EcoRT2 Garage"].runtime_data
 
         # Caches are isolated per gateway instance (HouseCmd=1 must not leak to Garage)
-        assert house_data[CONTROLLER]._cached is not garage_data[CONTROLLER]._cached
-        assert "HouseCmd=1" in house_data[CONTROLLER]._cached
-        assert "HouseCmd=1" not in garage_data[CONTROLLER]._cached
+        assert house_data.controller._cached is not garage_data.controller._cached
+        assert "HouseCmd=1" in house_data.controller._cached
+        assert "HouseCmd=1" not in garage_data.controller._cached
 
         # Entities from both gateways are loaded
         assert hass.states.get("sensor.house_api_sensor").state == "42"
@@ -257,9 +255,9 @@ async def test_multiple_gateways_yaml_with_devices_and_isolated_caches(
         dev_reg = dr.async_get(hass)
         house_devices = dr.async_entries_for_config_entry(dev_reg, entries["EcoRT2 House"].entry_id)
         garage_devices = dr.async_entries_for_config_entry(dev_reg, entries["EcoRT2 Garage"].entry_id)
-        assert house_data[PARENT_DEVICE_ID] != garage_data[PARENT_DEVICE_ID]
-        assert any(d.via_device_id == house_data[PARENT_DEVICE_ID] for d in house_devices)
-        assert any(d.via_device_id == garage_data[PARENT_DEVICE_ID] for d in garage_devices)
+        assert house_data.parent_device_id != garage_data.parent_device_id
+        assert any(d.via_device_id == house_data.parent_device_id for d in house_devices)
+        assert any(d.via_device_id == garage_data.parent_device_id for d in garage_devices)
 
         # Unloading House gateway leaves Garage gateway loaded and functional
         assert await hass.config_entries.async_unload(entries["EcoRT2 House"].entry_id)
