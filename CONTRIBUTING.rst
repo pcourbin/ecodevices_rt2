@@ -90,17 +90,24 @@ Ready to contribute? Here's how to set up `ecodevices_rt2` for local development
 
        $ ./scripts/develop
 
-   **Option B — Official Home Assistant Docker container (recommended for end-to-end testing with a real EcoDevices RT2):**
+   **Option B — Official Home Assistant Docker container via Docker Compose (recommended for end-to-end testing with a real EcoDevices RT2):**
 
-   .. code-block:: console
+   1. Initialize a local, gitignored test configuration directory from ``config/``:
 
-       $ docker run --rm -it --name ha-ecodevices-test \
-           --network=host \
-           -v /path/to/test_config:/config \
-           -v "$PWD/custom_components/ecodevices_rt2:/config/custom_components/ecodevices_rt2:ro" \
-           ghcr.io/home-assistant/home-assistant:2026.11.3
+      .. code-block:: console
 
-   *(Use ``--network=host`` on Linux for direct LAN access to your EcoDevices RT2, and ``docker restart ha-ecodevices-test`` after code changes.)*
+          $ cp -r config config_local
+          $ cp config_local/secrets.yaml.example config_local/secrets.yaml
+
+   2. Edit ``config_local/secrets.yaml`` with your real API key, then edit ``config_local/configuration.yaml`` to set your EcoDevices RT2 ``host``, uncomment ``api_key: !secret rt2_api_key``, and adapt the ``devices:`` list to your setup.
+
+   3. Start Home Assistant (accessible at ``http://localhost:8123``):
+
+      .. code-block:: console
+
+          $ docker compose -f docker-compose.test.yaml up
+
+      *(To use another config directory, run ``HA_CONFIG_DIR=/path/to/config docker compose -f docker-compose.test.yaml up``. After editing files in ``custom_components/ecodevices_rt2/``, run ``docker compose -f docker-compose.test.yaml restart``. Stop and remove the container with ``docker compose -f docker-compose.test.yaml down``.)*
 
    **Option C — `Visual Studio Code + devcontainer`_ (zero-config isolated environment):**
 

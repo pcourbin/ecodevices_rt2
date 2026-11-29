@@ -1,0 +1,14 @@
+services:
+  homeassistant:
+    container_name: ha-ecodevices-test
+    image: ghcr.io/home-assistant/home-assistant:2026.11.3
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-UTC}
+    ports:
+      - "8123:8123"
+    # Uncomment below on Linux if mDNS / local discovery is needed (and remove `ports` above)
+    # network_mode: host
+    volumes:
+      - ${HA_CONFIG_DIR:-./config_local}:/config
+      - ./custom_components/ecodevices_rt2:/config/custom_components/ecodevices_rt2:ro
