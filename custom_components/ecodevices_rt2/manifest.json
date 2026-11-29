@@ -1,6 +1,10 @@
 {
   "domain": "ecodevices_rt2",
   "name": "GCE Ecodevices RT2",
+  "categories": [
+    "energy.meters_monitoring",
+    "hubs_protocols.building_automation"
+  ],
   "codeowners": [
     "@pcourbin"
   ],
