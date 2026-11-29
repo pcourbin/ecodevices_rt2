@@ -2,8 +2,8 @@
 History
 =======
 
-2.3.0 (2026-11-29)
-------------------
+2.3.0b0 (beta) (2026-11-29)
+------------------------------
 
 * Upgrade ``pyecodevices-rt2`` dependency to ``2.0.0`` (``port`` property, session ``close()`` on unload, thread-safe cache)
 * Minimum Home Assistant version set to ``2026.11.0`` in ``hacs.json``

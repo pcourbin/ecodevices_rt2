@@ -11,5 +11,5 @@
   "requirements": [
     "pyecodevices-rt2==2.0.0"
   ],
-  "version": "2.3.0"
+  "version": "2.3.0b0"
 }
