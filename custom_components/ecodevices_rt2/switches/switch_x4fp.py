@@ -1,13 +1,14 @@
-from homeassistant.helpers.entity import Entity
+"""X4FP switch entity for GCE Ecodevices RT2."""
+
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from pyecodevices_rt2 import EcoDevicesRT2
 from pyecodevices_rt2 import X4FP
+from pyecodevices_rt2 import EcoDevicesRT2
 
-from . import Switch_EcoDevicesRT2
 from ..const import DEFAULT_ICON_HEATER
+from . import Switch_EcoDevicesRT2
 
 
-class Switch_X4FP(Switch_EcoDevicesRT2, Entity):
+class Switch_X4FP(Switch_EcoDevicesRT2):
     """Representation of an X4FP switch."""
 
     # ON -> CONFORT MODE == 0
@@ -19,8 +20,10 @@ class Switch_X4FP(Switch_EcoDevicesRT2, Entity):
         coordinator: DataUpdateCoordinator,
         module_id: int,
         zone_id: int,
-    ):
-        super().__init__(device_config, ecort2, coordinator)
+        parent_device_id: str | None = None,
+    ) -> None:
+        """Initialize the X4FP switch."""
+        super().__init__(device_config, ecort2, coordinator, parent_device_id=parent_device_id)
         self._module_id = module_id
         self._zone_id = zone_id
         self.control = X4FP(ecort2, self._module_id, self._zone_id)
@@ -28,13 +31,16 @@ class Switch_X4FP(Switch_EcoDevicesRT2, Entity):
         if not self._icon:
             self._icon = DEFAULT_ICON_HEATER
 
-    def get_status(self, cached_ms: int = None) -> bool:
+    def get_status(self, cached_ms: int | None = None) -> bool:
+        """Return true if X4FP is in Comfort mode."""
         return self.control.get_mode(cached_ms=cached_ms) == 0
 
     def set_on(self) -> bool:
+        """Set X4FP to Comfort mode."""
         self.control.mode = 0
         return True
 
     def set_off(self) -> bool:
+        """Set X4FP to Off/None mode."""
         self.control.mode = 3
         return True

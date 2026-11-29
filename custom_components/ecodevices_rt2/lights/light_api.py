@@ -1,56 +1,52 @@
-from homeassistant.helpers.entity import Entity
+"""API light entity for GCE Ecodevices RT2."""
+
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from pyecodevices_rt2 import EcoDevicesRT2
 
-from . import Light_EcoDevicesRT2
 from ..const import CONF_API_RESPONSE_ENTRY
 from ..const import CONF_API_RESPONSE_SUCCESS_VALUE
+from . import Light_EcoDevicesRT2
 
 
-class Light_API(Light_EcoDevicesRT2, Entity):
-    """Representation of an EnOcean sensor."""
+class Light_API(Light_EcoDevicesRT2):
+    """Representation of an API light."""
 
     def __init__(
         self,
         device_config: dict,
         ecort2: EcoDevicesRT2,
         coordinator: DataUpdateCoordinator,
-        get,
-        get_value,
-        get_entry,
-        on_get,
-        on_get_value,
-        off_get,
-        off_get_value,
-    ):
-        super().__init__(device_config, ecort2, coordinator)
+        get: str,
+        get_value: str,
+        get_entry: str,
+        on_get: str,
+        on_get_value: str,
+        off_get: str,
+        off_get_value: str,
+        parent_device_id: str | None = None,
+    ) -> None:
+        """Initialize the API light."""
+        super().__init__(device_config, ecort2, coordinator, parent_device_id=parent_device_id)
         self._get = get
         self._get_value = get_value
         self._get_entry = get_entry
-        # Add Call to cached value in ecort2
-        ecort2._cached[self._get + "=" + self._get_value] = {}
+        ecort2._cached.setdefault(f"{self._get}={self._get_value}", {})
 
         self._on_get = on_get
         self._on_get_value = on_get_value
         self._off_get = off_get
         self._off_get_value = off_get_value
 
-    def get_status(self, cached_ms: int = None) -> bool:
-        return (
-            self.ecort2.get(
-                self._get, self._get_value, self._get_entry, cached_ms=cached_ms
-            )
-            == 1
-        )
+    def get_status(self, cached_ms: int | None = None) -> bool:
+        """Return light status from cached API response."""
+        return self.ecort2.get(self._get, self._get_value, self._get_entry, cached_ms=cached_ms) == 1
 
     def set_on(self) -> bool:
-        api_response = self.ecort2.get(
-            self._on_get, self._on_get_value, CONF_API_RESPONSE_ENTRY
-        )
+        """Turn light on via API."""
+        api_response = self.ecort2.get(self._on_get, self._on_get_value, CONF_API_RESPONSE_ENTRY, cached_ms=0)
         return api_response == CONF_API_RESPONSE_SUCCESS_VALUE
 
     def set_off(self) -> bool:
-        api_response = self.ecort2.get(
-            self._off_get, self._off_get_value, CONF_API_RESPONSE_ENTRY
-        )
+        """Turn light off via API."""
+        api_response = self.ecort2.get(self._off_get, self._off_get_value, CONF_API_RESPONSE_ENTRY, cached_ms=0)
         return api_response == CONF_API_RESPONSE_SUCCESS_VALUE

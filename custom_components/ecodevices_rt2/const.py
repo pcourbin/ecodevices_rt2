@@ -5,6 +5,7 @@ DOMAIN = "ecodevices_rt2"
 CONTROLLER = "controller"
 COORDINATOR = "coordinator"
 CONFIG = "config"
+PARENT_DEVICE_ID = "parent_device_id"
 
 CONF_STATE_CLASS = "state_class"
 CONF_DEVICE_CLASS = "device_class"

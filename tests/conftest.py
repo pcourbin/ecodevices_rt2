@@ -4,17 +4,14 @@ from collections.abc import Generator
 from unittest.mock import MagicMock
 from unittest.mock import patch
 
-from homeassistant.core import HomeAssistant
 import pytest
-from pytest_homeassistant.common import mock_component
 
 from custom_components.ecodevices_rt2.const import DOMAIN
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(hass: HomeAssistant, enable_custom_integrations: None) -> None:
-    """Enable custom integrations and mock unused dhcp dependency declared in manifest."""
-    mock_component(hass, "dhcp")
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Enable custom integrations in Home Assistant test fixture."""
 
 
 @pytest.fixture
@@ -27,7 +24,18 @@ def mock_ecort2() -> Generator[MagicMock]:
     client._cached_ms = -1
     client.ping.return_value = True
     client.get_all_cached.return_value = {}
-    client.get.return_value = 1
+
+    def fake_get(
+        command: str,
+        command_value: str | None = None,
+        command_entry: str | None = None,
+        cached_ms: int | None = None,
+    ):
+        if command_entry == "status":
+            return "Success"
+        return 1
+
+    client.get.side_effect = fake_get
 
     with (
         patch("custom_components.ecodevices_rt2.EcoDevicesRT2", return_value=client),
@@ -47,7 +55,7 @@ def mock_ecort2() -> Generator[MagicMock]:
         patch("custom_components.ecodevices_rt2.sensors.sensor_toroid.Toroid") as mock_toroid,
         patch("custom_components.ecodevices_rt2.sensors.sensor_xthl.XTHL") as mock_xthl,
     ):
-        mock_di.return_value.status = True
+        mock_di.return_value.get_status.return_value = True
 
         for mock_x4fp in (mock_x4fp_climate, mock_x4fp_switch):
             mock_x4fp.return_value.get_mode.return_value = 0
@@ -96,14 +104,79 @@ SAMPLE_GATEWAY_CONFIG = {
     "scan_interval": 15,
     "update_after_switch": 0.1,
     "devices": [
-        {"name": "Counter 1", "type": "counter", "id": 1},
+        {
+            "name": "API Sensor",
+            "type": "api",
+            "component": "sensor",
+            "api_get": "Index",
+            "api_get_value": "All",
+            "api_get_entry": "Index_TI1",
+            "device_class": "energy",
+            "unit_of_measurement": "Wh",
+            "state_class": "total_increasing",
+        },
+        {
+            "name": "API Switch",
+            "type": "api",
+            "component": "switch",
+            "api_get": "Get",
+            "api_get_value": "XENO",
+            "api_get_entry": "ENO ACTIONNEUR1",
+            "api_on_get": "SetEnoPC",
+            "api_on_get_value": "1",
+            "api_off_get": "ClearEnoPC",
+            "api_off_get_value": "1",
+        },
+        {
+            "name": "API Light",
+            "type": "api",
+            "component": "light",
+            "api_get": "Get",
+            "api_get_value": "XENO",
+            "api_get_entry": "ENO ACTIONNEUR2",
+            "api_on_get": "SetEnoPC",
+            "api_on_get_value": "2",
+            "api_off_get": "ClearEnoPC",
+            "api_off_get_value": "2",
+        },
+        {
+            "name": "Counter 1",
+            "type": "counter",
+            "id": 1,
+            "price_unit_of_measurement": "EUR",
+            "price_icon": "mdi:currency-eur",
+        },
         {"name": "DigitalInput 1", "type": "digitalinput", "id": 1},
+        {
+            "name": "Bedroom temperature",
+            "type": "enocean",
+            "id": 1,
+            "device_class": "temperature",
+            "state_class": "measurement",
+        },
+        {"name": "EnOcean Switch 1", "type": "enocean", "component": "switch", "id": 1},
+        {"name": "EnOcean Light 2", "type": "enocean", "component": "light", "id": 2},
         {"name": "Post 1", "type": "post", "id": 1},
+        {"name": "Subpost 2", "type": "post", "id": 1, "subpost": 2, "allow_zero": False},
+        {"name": "Supplier Index 1", "type": "supplierindex", "id": 1},
+        {"name": "Toroid 1", "type": "toroid", "id": 1},
         {"name": "Relay 1", "type": "relay", "id": 1},
         {"name": "Relay 2", "type": "relay", "component": "light", "id": 2},
         {"name": "Virtual Output 1", "type": "virtualoutput", "id": 1},
+        {
+            "name": "Virtual Output 2",
+            "type": "virtualoutput",
+            "component": "light",
+            "id": 2,
+        },
         {"name": "Heater Z1", "type": "x4fp", "module": 1, "zone": 1},
-        {"name": "Heater Z2", "type": "x4fp", "component": "switch", "module": 1, "zone": 2},
+        {
+            "name": "Heater Z2",
+            "type": "x4fp",
+            "component": "switch",
+            "module": 1,
+            "zone": 2,
+        },
         {"name": "XTHL 1", "type": "xthl", "id": 1},
     ],
 }
@@ -112,7 +185,7 @@ SAMPLE_GATEWAY_CONFIG = {
 @pytest.fixture
 def sample_entry_data() -> dict:
     """Return sample config entry data."""
-    return dict(SAMPLE_GATEWAY_CONFIG)
+    return {**SAMPLE_GATEWAY_CONFIG, "devices": [dict(d) for d in SAMPLE_GATEWAY_CONFIG["devices"]]}
 
 
 __all__ = ["DOMAIN", "SAMPLE_GATEWAY_CONFIG"]
