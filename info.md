@@ -2,7 +2,7 @@
 [![hacs][hacsbadge]][hacs]
 [![Community Forum][forum-shield]][forum]
 [![pre-commit][pre-commit-shield]][pre-commit]
-[![Black][black-shield]][black]
+[![Ruff][ruff-shield]][ruff]
 [![Project Maintenance][maintenance-shield]][user_profile]
 [![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
 
@@ -106,7 +106,7 @@ ecodevices_rt2:
 
       #### Relay Example
       - name: Relay 1
-        type: "relay" # Using default component `sensor`
+        type: "relay" # Using default component `switch`
         id: 1
       - name: Relay 2 as Light
         type: "relay"
@@ -128,7 +128,7 @@ ecodevices_rt2:
 
       #### VirtualOutput Example
       - name: Virtual Output 1
-        type: "virtualoutput" # Using default component `sensor`
+        type: "virtualoutput" # Using default component `switch`
         id: 1
       - name: Virtual Output 2 as Light
         type: "virtualoutput"
@@ -160,8 +160,8 @@ ecodevices_rt2:
 [forum]: https://community.home-assistant.io/
 [pre-commit]: https://github.com/pre-commit/pre-commit
 [pre-commit-shield]: https://img.shields.io/badge/pre--commit-enabled-brightgreen
-[black]: https://github.com/psf/black
-[black-shield]: https://img.shields.io/badge/code%20style-black-000000.svg
+[ruff]: https://github.com/astral-sh/ruff
+[ruff-shield]: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
 [maintenance-shield]: https://img.shields.io/badge/maintainer-%40pcourbin-blue.svg
 [buymecoffee]: https://www.buymeacoffee.com/pcourbin
 [buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg

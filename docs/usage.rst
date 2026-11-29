@@ -14,7 +14,7 @@ Default definition of platform in your configuration file:
         port: _PORT_                  # Optional, default: 80
         api_key: "_API_KEY_"
         scan_interval: 15             # Optional, default: 15 (seconds)
-        update_after_switch: 0.1        # Optional, default: 0 (seconds)
+        update_after_switch: 0.1        # Optional, default: 0.1 (seconds)
         devices:
           - name: Friendly Name Of Entity
             type: "_TYPE_"
@@ -46,8 +46,8 @@ Default definition of platform in your configuration file:
      - *OPTIONAL* Time to wait between two updates
      - Any value in second. Default: 15s
    * - `update_after_switch`
-     - *OPTIONAL* Time to wait before update a switch/light/climate juste after a change
-     - Any float value in second. Default: `0`
+     - *OPTIONAL* Time to wait before update a switch/light/climate just after a change
+     - Any float value in second. Default: `0.1`
 
        **ATTENTION**, if the value is too low, you may have trouble with the API.
    * - `devices` (**REQUIRED**)
@@ -411,7 +411,7 @@ Example
         api_key: "API_KEY_RT2"
         devices:
           - name: Relay 1
-            type: "relay"        # Using default component `sensor`
+            type: "relay"        # Using default component `switch`
             id: 1
           - name: Relay 2 as Light
             type: "relay"
@@ -538,8 +538,8 @@ Example
         api_key: "API_KEY_RT2"
         devices:
         - name: Virtual Output 1
-            type: "virtualoutput"           # Using default component `sensor`
-            id: 1
+          type: "virtualoutput"           # Using default component `switch`
+          id: 1
         - name: Virtual Output 2 as Light
           type: "virtualoutput"
           component: "light"

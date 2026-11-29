@@ -54,6 +54,11 @@ If you are proposing a feature:
 * Remember that this is a volunteer-driven project, and that contributions
   are welcome :)
 
+AI / LLM Assistance
+-------------------
+
+Code maintenance, bug fixes, refactoring, and tests in this repository now make use of AI/LLM coding tools, under the maintainer's review and validated with ``pytest`` and ``ruff``.
+
 Get Started!
 ------------
 
@@ -70,24 +75,26 @@ Ready to contribute? Here's how to set up `ecodevices_rt2` for local development
 
    Now you can make your changes locally.
 
-4. This work is using `Visual Studio Code + devcontainer`_ environement:
+4. This work is using `Visual Studio Code + devcontainer`_ environment (Python 3.14):
 
- a. Open the repository using Visual Studio code.
- b. When you open this repository with Visual Studio code,
+ a. Open the repository using Visual Studio Code.
+ b. When you open this repository with Visual Studio Code,
     you are asked to "Reopen in Container", this will start the build of the container.
- c. 'Terminal > Run Task... > Run Home Assistant on port 9123'
+ c. 'Terminal > Run Task... > Run Home Assistant on port 8123'
 
-5. Configure your tests and pre-commit environnement::
+5. Or configure your local virtualenv, tests and pre-commit environment::
 
-    $ pip install -r requirements_dev.txt
+    $ python3.14 -m venv .venv
+    $ source .venv/bin/activate
+    $ pip install -r requirements_test.txt
     $ pre-commit install
 
 6. When you're done making changes, check that your changes pass lint and the
-   tests, including testing other Python versions with tox::
+   tests::
 
+    $ ./scripts/lint
+    $ pytest
     $ make lint
-    .. $ python setup.py test or pytest
-    .. $ tox
 
 7. Commit your changes and push your branch to GitHub::
 

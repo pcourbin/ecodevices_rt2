@@ -23,8 +23,8 @@ import sys
 sys.path.insert(0, os.path.abspath("../custom_components/"))
 
 
-manifest_file = open("../custom_components/ecodevices_rt2/manifest.json")
-manifest = json.load(manifest_file)
+with open("../custom_components/ecodevices_rt2/manifest.json") as manifest_file:
+    manifest = json.load(manifest_file)
 
 # -- General configuration ---------------------------------------------
 
@@ -72,7 +72,7 @@ release = manifest["version"]
 #
 # This is also used if you do content translation via gettext catalogs.
 # Usually you set "language" from the command line for these cases.
-language = None
+language = "en"
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.

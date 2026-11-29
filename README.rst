@@ -19,9 +19,9 @@
         :target: `pre-commit`_
         :alt: pre-commit
 
-.. image:: https://img.shields.io/badge/code%20style-black-000000.svg
-        :target: `black`_
-        :alt: Black
+.. image:: https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json
+        :target: `ruff`_
+        :alt: Ruff
 
 .. image:: https://img.shields.io/badge/maintainer-%40pcourbin-blue.svg
         :target: `user_profile`_
@@ -34,6 +34,9 @@
 
 This is a *custom component* for `Home Assistant`_ for `GCE Ecodevices RT2`_. This work is based on the work of `Aohzan ipx800`_.
 It uses python package `pyecodevices_rt2`_ to call the `GCE Ecodevices RT2 API`_.
+
+.. note::
+   Code maintenance and updates in this repository now make use of AI/LLM coding tools, reviewed and tested by the maintainer.
 
 
 - `GCE Ecodevices RT2`_, this repository is for you.
@@ -55,7 +58,7 @@ Full Example
     host: "192.168.0.20"
     port: 80 # Optional, default: 80
     api_key: #!secret rt2_api_key
-    update_after_switch: 0.1   # Optional, default: 0 (seconds)
+    update_after_switch: 0.1   # Optional, default: 0.1 (seconds)
     scan_interval: 5
     devices:
 
@@ -118,7 +121,7 @@ Full Example
 
       #### Relay Example
       - name: Relay 1
-        type: "relay"             # Using default component `sensor`
+        type: "relay"             # Using default component `switch`
         id: 1
       - name: Relay 2 as Light
         type: "relay"
@@ -140,7 +143,7 @@ Full Example
 
       #### VirtualOutput Example
       - name: Virtual Output 1
-        type: "virtualoutput"      # Using default component `sensor`
+        type: "virtualoutput"      # Using default component `switch`
         id: 1
       - name: Virtual Output 2 as Light
         type: "virtualoutput"
@@ -187,6 +190,6 @@ Credits
 .. _`hacs`: https://hacs.xyz
 .. _`forum`: https://community.home-assistant.io/
 .. _`pre-commit`: https://github.com/pre-commit/pre-commit
-.. _`black`: https://github.com/psf/black
+.. _`ruff`: https://github.com/astral-sh/ruff
 .. _`user_profile`: https://github.com/pcourbin
 .. _`buymecoffee`: https://www.buymeacoffee.com/pcourbin
