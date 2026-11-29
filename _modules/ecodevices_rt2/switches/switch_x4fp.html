@@ -6,16 +6,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ecodevices_rt2.switches.switch_x4fp &mdash; ecodevices_rt2 2.2.10 documentation</title>
-      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=fa44fd50" />
-      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=e59714d7" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/table.css?v=d445d2b1" />
 
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
       <script src="../../../_static/documentation_options.js?v=6844b56b"></script>
-      <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-      <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../../genindex.html" />
     <link rel="search" title="Search" href="../../../search.html" /> 
@@ -77,23 +77,23 @@
            <div itemprop="articleBody">
              
   <h1>Source code for ecodevices_rt2.switches.switch_x4fp</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span> <span class="nn">homeassistant.helpers.entity</span> <span class="kn">import</span> <span class="n">Entity</span>
-<span class="kn">from</span> <span class="nn">homeassistant.helpers.update_coordinator</span> <span class="kn">import</span> <span class="n">DataUpdateCoordinator</span>
-<span class="kn">from</span> <span class="nn">pyecodevices_rt2</span> <span class="kn">import</span> <span class="n">EcoDevicesRT2</span>
-<span class="kn">from</span> <span class="nn">pyecodevices_rt2</span> <span class="kn">import</span> <span class="n">X4FP</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.entity</span><span class="w"> </span><span class="kn">import</span> <span class="n">Entity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.update_coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataUpdateCoordinator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2</span><span class="w"> </span><span class="kn">import</span> <span class="n">EcoDevicesRT2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2</span><span class="w"> </span><span class="kn">import</span> <span class="n">X4FP</span>
 
-<span class="kn">from</span> <span class="nn">.</span> <span class="kn">import</span> <span class="n">Switch_EcoDevicesRT2</span>
-<span class="kn">from</span> <span class="nn">..const</span> <span class="kn">import</span> <span class="n">DEFAULT_ICON_HEATER</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.</span><span class="w"> </span><span class="kn">import</span> <span class="n">Switch_EcoDevicesRT2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">..const</span><span class="w"> </span><span class="kn">import</span> <span class="n">DEFAULT_ICON_HEATER</span>
 
 
 <div class="viewcode-block" id="Switch_X4FP">
 <a class="viewcode-back" href="../../../ecodevices_rt2.switches.html#ecodevices_rt2.switches.switch_x4fp.Switch_X4FP">[docs]</a>
-<span class="k">class</span> <span class="nc">Switch_X4FP</span><span class="p">(</span><span class="n">Switch_EcoDevicesRT2</span><span class="p">,</span> <span class="n">Entity</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Switch_X4FP</span><span class="p">(</span><span class="n">Switch_EcoDevicesRT2</span><span class="p">,</span> <span class="n">Entity</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">&quot;&quot;&quot;Representation of an X4FP switch.&quot;&quot;&quot;</span>
 
     <span class="c1"># ON -&gt; CONFORT MODE == 0</span>
     <span class="c1"># OFF -&gt; NONE MODE == 3</span>
-    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">device_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
         <span class="n">ecort2</span><span class="p">:</span> <span class="n">EcoDevicesRT2</span><span class="p">,</span>
@@ -111,20 +111,20 @@
 
 <div class="viewcode-block" id="Switch_X4FP.get_status">
 <a class="viewcode-back" href="../../../ecodevices_rt2.switches.html#ecodevices_rt2.switches.switch_x4fp.Switch_X4FP.get_status">[docs]</a>
-    <span class="k">def</span> <span class="nf">get_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cached_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_status</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cached_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="o">.</span><span class="n">get_mode</span><span class="p">(</span><span class="n">cached_ms</span><span class="o">=</span><span class="n">cached_ms</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span></div>
 
 
 <div class="viewcode-block" id="Switch_X4FP.set_on">
 <a class="viewcode-back" href="../../../ecodevices_rt2.switches.html#ecodevices_rt2.switches.switch_x4fp.Switch_X4FP.set_on">[docs]</a>
-    <span class="k">def</span> <span class="nf">set_on</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_on</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">return</span> <span class="kc">True</span></div>
 
 
 <div class="viewcode-block" id="Switch_X4FP.set_off">
 <a class="viewcode-back" href="../../../ecodevices_rt2.switches.html#ecodevices_rt2.switches.switch_x4fp.Switch_X4FP.set_off">[docs]</a>
-    <span class="k">def</span> <span class="nf">set_off</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_off</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="mi">3</span>
         <span class="k">return</span> <span class="kc">True</span></div>
 </div>
