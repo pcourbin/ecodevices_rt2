@@ -75,34 +75,52 @@ Ready to contribute? Here's how to set up `ecodevices_rt2` for local development
 
    Now you can make your changes locally.
 
-4. This work is using `Visual Studio Code + devcontainer`_ environment (Python 3.14):
+4. Choose your development / testing environment (Home Assistant 2026.11+ requires Python 3.14):
 
- a. Open the repository using Visual Studio Code.
- b. When you open this repository with Visual Studio Code,
-    you are asked to "Reopen in Container", this will start the build of the container.
- c. 'Terminal > Run Task... > Run Home Assistant on port 8123'
+   **Option A — Local Python 3.14 virtualenv (recommended for development, ``pytest`` and ``ruff``):**
 
-5. Or configure your local virtualenv, tests and pre-commit environment::
+   .. code-block:: console
 
-    $ python3.14 -m venv .venv
-    $ source .venv/bin/activate
-    $ pip install -r requirements_test.txt
-    $ pre-commit install
+       $ python3.14 -m venv .venv
+       $ source .venv/bin/activate
+       $ pip install -r requirements_test.txt
+       $ pre-commit install
 
-6. When you're done making changes, check that your changes pass lint and the
-   tests::
+   You can also start a local debug Home Assistant instance using ``config/`` (copy ``config/secrets.yaml.example`` to ``config/secrets.yaml`` first)::
+
+       $ ./scripts/develop
+
+   **Option B — Official Home Assistant Docker container (recommended for end-to-end testing with a real EcoDevices RT2):**
+
+   .. code-block:: console
+
+       $ docker run --rm -it --name ha-ecodevices-test \
+           --network=host \
+           -v /path/to/test_config:/config \
+           -v "$PWD/custom_components/ecodevices_rt2:/config/custom_components/ecodevices_rt2:ro" \
+           ghcr.io/home-assistant/home-assistant:2026.11.3
+
+   *(Use ``--network=host`` on Linux for direct LAN access to your EcoDevices RT2, and ``docker restart ha-ecodevices-test`` after code changes.)*
+
+   **Option C — `Visual Studio Code + devcontainer`_ (zero-config isolated environment):**
+
+   a. Open the repository using Visual Studio Code.
+   b. When prompted, select "Reopen in Container" to build the Python 3.14 container and run ``scripts/setup``.
+   c. Run Home Assistant via ``Terminal > Run Task... > Run Home Assistant on port 8123``.
+
+5. When you're done making changes, check that your changes pass lint and tests::
 
     $ ./scripts/lint
     $ pytest
     $ make lint
 
-7. Commit your changes and push your branch to GitHub::
+6. Commit your changes and push your branch to GitHub::
 
     $ git add .
     $ git commit -m "Your detailed description of your changes."
     $ git push origin name-of-your-bugfix-or-feature
 
-8. Submit a pull request through the GitHub website.
+7. Submit a pull request through the GitHub website.
 
 Pull Request Guidelines
 -----------------------
