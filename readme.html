@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GCE Ecodevices RT2 component for Home Assistant &mdash; ecodevices_rt2 2.2.10 documentation</title>
+  <title>GCE Ecodevices RT2 component for Home Assistant &mdash; ecodevices_rt2 2.3.0b0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/table.css?v=d445d2b1" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=6844b56b"></script>
+      <script src="_static/documentation_options.js?v=41861a3c"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -48,6 +48,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">GCE Ecodevices RT2 component for Home Assistant</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#full-example">Full Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#multiple-gateways-example">Multiple Gateways Example</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#credits">Credits</a></li>
 </ul>
 </li>
@@ -85,7 +86,7 @@
              
   <section id="gce-ecodevices-rt2-component-for-home-assistant">
 <h1><a class="reference external" href="http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html">GCE Ecodevices RT2</a> component for <a class="reference external" href="https://www.home-assistant.io/">Home Assistant</a><a class="headerlink" href="#gce-ecodevices-rt2-component-for-home-assistant" title="Link to this heading"></a></h1>
-<a class="reference external image-reference" href="(LICENSE)"><img alt="License" src="https://img.shields.io/github/license/pcourbin/ecodevices_rt2.svg" />
+<a class="reference external image-reference" href="https://github.com/pcourbin/ecodevices_rt2/blob/master/LICENSE"><img alt="License" src="https://img.shields.io/github/license/pcourbin/ecodevices_rt2.svg" />
 </a>
 <a class="reference external image-reference" href="https://hacs.xyz"><img alt="HACS" src="https://img.shields.io/badge/HACS-Default-orange.svg" />
 </a>
@@ -93,7 +94,7 @@
 </a>
 <a class="reference external image-reference" href="https://github.com/pre-commit/pre-commit"><img alt="pre-commit" src="https://img.shields.io/badge/pre--commit-enabled-brightgreen" />
 </a>
-<a class="reference external image-reference" href="https://github.com/psf/black"><img alt="Black" src="https://img.shields.io/badge/code%20style-black-000000.svg" />
+<a class="reference external image-reference" href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" />
 </a>
 <a class="reference external image-reference" href="https://github.com/pcourbin"><img alt="Project Maintenance" src="https://img.shields.io/badge/maintainer-%40pcourbin-blue.svg" />
 </a>
@@ -101,6 +102,10 @@
 </a>
 <p>This is a <em>custom component</em> for <a class="reference external" href="https://www.home-assistant.io/">Home Assistant</a> for <a class="reference external" href="http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html">GCE Ecodevices RT2</a>. This work is based on the work of <a class="reference external" href="https://github.com/Aohzan/ipx800">Aohzan ipx800</a>.
 It uses python package <a class="reference external" href="https://github.com/pcourbin/pyecodevices_rt2">pyecodevices_rt2</a> to call the <a class="reference external" href="https://forum.gce-electronics.com/uploads/default/original/2X/1/1471f212a720581eb3a04c5ea632bb961783b9a0.pdf">GCE Ecodevices RT2 API</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Code maintenance and updates in this repository now make use of AI/LLM coding tools, reviewed and tested by the maintainer.</p>
+</div>
 <ul class="simple">
 <li><p><a class="reference external" href="http://gce-electronics.com/fr/home/1345-suivi-consommation-ecodevices-rt2-3760309690049.html">GCE Ecodevices RT2</a>, this repository is for you.</p></li>
 <li><p><a class="reference external" href="http://gce-electronics.com/fr/carte-relais-ethernet-module-rail-din/409-teleinformation-ethernet-ecodevices.html">GCE Ecodevices</a>, see the great work of <a class="reference external" href="https://github.com/Aohzan/ecodevices">Aohzan ecodevices</a>.</p></li>
@@ -114,116 +119,137 @@ It uses python package <a class="reference external" href="https://github.com/pc
 <h2>Full Example<a class="headerlink" href="#full-example" title="Link to this heading"></a></h2>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ecodevices_rt2</span><span class="p">:</span>
 <span class="w"> </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EcoRT2</span>
-<span class="w">   </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;192.168.0.20&quot;</span>
+<span class="w">   </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">"192.168.0.20"</span>
 <span class="w">   </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">80</span><span class="w"> </span><span class="c1"># Optional, default: 80</span>
 <span class="w">   </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="c1">#!secret rt2_api_key</span>
-<span class="w">   </span><span class="nt">update_after_switch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span><span class="w">   </span><span class="c1"># Optional, default: 0 (seconds)</span>
+<span class="w">   </span><span class="nt">update_after_switch</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.1</span><span class="w">   </span><span class="c1"># Optional, default: 0.1 (seconds)</span>
 <span class="w">   </span><span class="nt">scan_interval</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 <span class="w">   </span><span class="nt">devices</span><span class="p">:</span>
 
 <span class="w">     </span><span class="c1">#### API Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Elec Index HC (from API)</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;api&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;sensor&quot;</span>
-<span class="w">       </span><span class="nt">api_get</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Index&quot;</span>
-<span class="w">       </span><span class="nt">api_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;All&quot;</span>
-<span class="w">       </span><span class="nt">api_get_entry</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Index_TI1&quot;</span>
-<span class="w">       </span><span class="nt">device_class</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;energy&quot;</span>
-<span class="w">       </span><span class="nt">unit_of_measurement</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;kWh&quot;</span>
-<span class="w">       </span><span class="nt">state_class</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;total_increasing&quot;</span>
-<span class="w">       </span><span class="nt">icon</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;mdi:flash&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"api"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"sensor"</span>
+<span class="w">       </span><span class="nt">api_get</span><span class="p">:</span><span class="w"> </span><span class="s">"Index"</span>
+<span class="w">       </span><span class="nt">api_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">"All"</span>
+<span class="w">       </span><span class="nt">api_get_entry</span><span class="p">:</span><span class="w"> </span><span class="s">"Index_TI1"</span>
+<span class="w">       </span><span class="nt">device_class</span><span class="p">:</span><span class="w"> </span><span class="s">"energy"</span>
+<span class="w">       </span><span class="nt">unit_of_measurement</span><span class="p">:</span><span class="w"> </span><span class="s">"kWh"</span>
+<span class="w">       </span><span class="nt">state_class</span><span class="p">:</span><span class="w"> </span><span class="s">"total_increasing"</span>
+<span class="w">       </span><span class="nt">icon</span><span class="p">:</span><span class="w"> </span><span class="s">"mdi:flash"</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EnOcean Switch 1 (from API)</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;api&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;switch&quot;</span>
-<span class="w">       </span><span class="nt">api_get</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;Get&quot;</span>
-<span class="w">       </span><span class="nt">api_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;XENO&quot;</span>
-<span class="w">       </span><span class="nt">api_get_entry</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ENO</span><span class="nv"> </span><span class="s">ACTIONNEUR1&quot;</span>
-<span class="w">       </span><span class="nt">api_on_get</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;SetEnoPC&quot;</span>
-<span class="w">       </span><span class="nt">api_on_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1&quot;</span>
-<span class="w">       </span><span class="nt">api_off_get</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ClearEnoPC&quot;</span>
-<span class="w">       </span><span class="nt">api_off_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;1&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"api"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"switch"</span>
+<span class="w">       </span><span class="nt">api_get</span><span class="p">:</span><span class="w"> </span><span class="s">"Get"</span>
+<span class="w">       </span><span class="nt">api_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">"XENO"</span>
+<span class="w">       </span><span class="nt">api_get_entry</span><span class="p">:</span><span class="w"> </span><span class="s">"ENO</span><span class="nv"> </span><span class="s">ACTIONNEUR1"</span>
+<span class="w">       </span><span class="nt">api_on_get</span><span class="p">:</span><span class="w"> </span><span class="s">"SetEnoPC"</span>
+<span class="w">       </span><span class="nt">api_on_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
+<span class="w">       </span><span class="nt">api_off_get</span><span class="p">:</span><span class="w"> </span><span class="s">"ClearEnoPC"</span>
+<span class="w">       </span><span class="nt">api_off_get_value</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
 
 <span class="w">     </span><span class="c1">#### Counter Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Counter 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;counter&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"counter"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 
 <span class="w">     </span><span class="c1">#### DigitalInput Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">DigitalInput 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;digitalinput&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"digitalinput"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 
 <span class="w">     </span><span class="c1">#### EnOcean Switch or Sensor Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Bedroom temperature</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;enocean&quot;</span><span class="w">           </span><span class="c1"># Using default component `sensor`</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"enocean"</span><span class="w">           </span><span class="c1"># Using default component `sensor`</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="w">       </span><span class="nt">unit_of_measurement</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;°C&quot;</span>
-<span class="w">       </span><span class="nt">device_class</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;temperature&quot;</span>
+<span class="w">       </span><span class="nt">unit_of_measurement</span><span class="p">:</span><span class="w"> </span><span class="s">"°C"</span>
+<span class="w">       </span><span class="nt">device_class</span><span class="p">:</span><span class="w"> </span><span class="s">"temperature"</span>
 <span class="w">       </span><span class="nt">icon</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mdi:thermometer</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EnOcean Switch 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;enocean&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;switch&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"enocean"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"switch"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EnOcean Switch 2 as Light</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;enocean&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;light&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"enocean"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"light"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 
 <span class="w">     </span><span class="c1">#### Post and Sub-Post Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Post 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;post&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"post"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Subpost 2 of Post 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;post&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"post"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">       </span><span class="nt">subpost</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 
 <span class="w">     </span><span class="c1">#### Relay Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Relay 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;relay&quot;</span><span class="w">             </span><span class="c1"># Using default component `sensor`</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"relay"</span><span class="w">             </span><span class="c1"># Using default component `switch`</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Relay 2 as Light</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;relay&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;light&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"relay"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"light"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 
 <span class="w">     </span><span class="c1">#### SupplierIndex Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Supplier Index 1 (EDF Info)</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;supplierindex&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"supplierindex"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 
 <span class="w">     </span><span class="c1">#### Toroid Example</span>
-<span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Toroid 1</span><span class="w">  </span><span class="c1"># 4 sensors: 2 Consumption + 2 Production</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;toroid&quot;</span>
+<span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Toroid 1</span><span class="w">  </span><span class="c1"># 2 sensors</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"toroid"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Toroid 5</span><span class="w">  </span><span class="c1"># 2 sensors</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;toroid&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"toroid"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5</span>
 
 <span class="w">     </span><span class="c1">#### VirtualOutput Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Virtual Output 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;virtualoutput&quot;</span><span class="w">      </span><span class="c1"># Using default component `sensor`</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"virtualoutput"</span><span class="w">      </span><span class="c1"># Using default component `switch`</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Virtual Output 2 as Light</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;virtualoutput&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;light&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"virtualoutput"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"light"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 
 <span class="w">     </span><span class="c1">#### X4FP (Heaters) Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Heater Module 1 Zone 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;x4fp&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;climate&quot;</span><span class="w">       </span><span class="c1"># Can be omitted since default value</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"x4fp"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"climate"</span><span class="w">       </span><span class="c1"># Can be omitted since default value</span>
 <span class="w">       </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">       </span><span class="nt">zone</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Heater Module 1 Zone 2 as Switch</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;x4fp&quot;</span>
-<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;switch&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"x4fp"</span>
+<span class="w">       </span><span class="nt">component</span><span class="p">:</span><span class="w"> </span><span class="s">"switch"</span>
 <span class="w">       </span><span class="nt">module</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="w">       </span><span class="nt">zone</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
 
 <span class="w">     </span><span class="c1">#### XTHL Example</span>
 <span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">XHTL 1</span>
-<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;xthl&quot;</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"xthl"</span>
+<span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+</pre></div>
+</div>
+</section>
+<section id="multiple-gateways-example">
+<h2>Multiple Gateways Example<a class="headerlink" href="#multiple-gateways-example" title="Link to this heading"></a></h2>
+<p>To configure multiple EcoDevices RT2 gateways, list each gateway under <code class="docutils literal notranslate"><span class="pre">ecodevices_rt2:</span></code> with a unique <code class="docutils literal notranslate"><span class="pre">name</span></code> and <code class="docutils literal notranslate"><span class="pre">host</span></code> (and preferably distinct device names):</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">ecodevices_rt2</span><span class="p">:</span>
+<span class="w"> </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EcoRT2 House</span>
+<span class="w">   </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">"192.168.0.20"</span>
+<span class="w">   </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="kt">!secret</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rt2_house_api_key</span>
+<span class="w">   </span><span class="nt">devices</span><span class="p">:</span>
+<span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">House Relay 1</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"relay"</span>
+<span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w"> </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">EcoRT2 Garage</span>
+<span class="w">   </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="s">"192.168.0.21"</span>
+<span class="w">   </span><span class="nt">api_key</span><span class="p">:</span><span class="w"> </span><span class="kt">!secret</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rt2_garage_api_key</span>
+<span class="w">   </span><span class="nt">devices</span><span class="p">:</span>
+<span class="w">     </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Garage Relay 1</span>
+<span class="w">       </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="s">"relay"</span>
 <span class="w">       </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 </pre></div>
 </div>

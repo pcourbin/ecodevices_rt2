@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>History &mdash; ecodevices_rt2 2.2.10 documentation</title>
+  <title>History &mdash; ecodevices_rt2 2.3.0b0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/css/table.css?v=d445d2b1" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=6844b56b"></script>
+      <script src="_static/documentation_options.js?v=41861a3c"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -51,6 +51,7 @@
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="authors.html">Credits</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">History</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#b0-beta-2026-11-29">2.3.0b0 (beta) (2026-11-29)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#id1">2.2.10 (2025-01-04)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#id2">2.2.9 (2024-10-06)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#id3">2.2.8 (2023-08-02)</a></li>
@@ -96,6 +97,43 @@
              
   <section id="history">
 <h1>History<a class="headerlink" href="#history" title="Link to this heading"></a></h1>
+<section id="b0-beta-2026-11-29">
+<h2>2.3.0b0 (beta) (2026-11-29)<a class="headerlink" href="#b0-beta-2026-11-29" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Upgrade <code class="docutils literal notranslate"><span class="pre">pyecodevices-rt2</span></code> dependency to <code class="docutils literal notranslate"><span class="pre">2.0.0</span></code> (<code class="docutils literal notranslate"><span class="pre">port</span></code> property, session <code class="docutils literal notranslate"><span class="pre">close()</span></code> on unload, thread-safe cache)</p></li>
+<li><p>Minimum Home Assistant version set to <code class="docutils literal notranslate"><span class="pre">2026.11.0</span></code> in <code class="docutils literal notranslate"><span class="pre">hacs.json</span></code></p></li>
+<li><dl class="simple">
+<dt>Home Assistant 2025/2026+ compatibility &amp; deprecation fixes:</dt><dd><ul>
+<li><p>Migrate <code class="docutils literal notranslate"><span class="pre">entry.runtime_data</span></code> (replacing <code class="docutils literal notranslate"><span class="pre">hass.data[DOMAIN]</span></code>) and <code class="docutils literal notranslate"><span class="pre">async_unload_platforms</span></code></p></li>
+<li><p>Replace deprecated <code class="docutils literal notranslate"><span class="pre">via_device</span></code> with <code class="docutils literal notranslate"><span class="pre">via_device_id</span></code> in <code class="docutils literal notranslate"><span class="pre">DeviceInfo</span></code></p></li>
+<li><p>Replace <code class="docutils literal notranslate"><span class="pre">ClimateEntity.temperature_unit</span></code> with <code class="docutils literal notranslate"><span class="pre">native_temperature_unit</span></code>, remove obsolete <code class="docutils literal notranslate"><span class="pre">_enable_turn_on_off_backwards_compatibility</span></code>, and fix <code class="docutils literal notranslate"><span class="pre">supported_features</span></code> (<code class="docutils literal notranslate"><span class="pre">PRESET_MODE</span> <span class="pre">|</span> <span class="pre">TURN_ON</span> <span class="pre">|</span> <span class="pre">TURN_OFF</span></code>)</p></li>
+<li><p>Migrate <code class="docutils literal notranslate"><span class="pre">SensorEntity</span></code> to <code class="docutils literal notranslate"><span class="pre">native_value</span></code> / <code class="docutils literal notranslate"><span class="pre">native_unit_of_measurement</span></code> and use <code class="docutils literal notranslate"><span class="pre">SensorStateClass.TOTAL</span></code> for <code class="docutils literal notranslate"><span class="pre">SensorDeviceClass.MONETARY</span></code> sensors</p></li>
+<li><p>Remove deprecated <code class="docutils literal notranslate"><span class="pre">HANDLERS.register</span></code>, <code class="docutils literal notranslate"><span class="pre">CONNECTION_CLASS</span></code> and <code class="docutils literal notranslate"><span class="pre">add_update_listener</span></code> conflict in config flow</p></li>
+<li><p>Remove unused <code class="docutils literal notranslate"><span class="pre">dhcp</span></code> dependency and sort <code class="docutils literal notranslate"><span class="pre">manifest.json</span></code> keys for <code class="docutils literal notranslate"><span class="pre">hassfest</span></code></p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Bugfixes:</dt><dd><ul>
+<li><p>Isolate <code class="docutils literal notranslate"><span class="pre">pyecodevices_rt2</span></code> cache and <code class="docutils literal notranslate"><span class="pre">runtime_data</span></code> per gateway for reliable multi-gateway support</p></li>
+<li><p>Fix <code class="docutils literal notranslate"><span class="pre">self._name</span></code> <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code> in logs, <code class="docutils literal notranslate"><span class="pre">Switch_EcoDevicesRT2.get_status</span></code> stub name, <code class="docutils literal notranslate"><span class="pre">BinarySensor_DigitalInput</span></code> cache usage, and <code class="docutils literal notranslate"><span class="pre">cached_ms=0</span></code> on API switch/light commands</p></li>
+<li><p>Reflect coordinator and entity availability properly on errors</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+<li><dl class="simple">
+<dt>Documentation &amp; tooling:</dt><dd><ul>
+<li><p>Migrate <code class="docutils literal notranslate"><span class="pre">README.rst</span></code> / <code class="docutils literal notranslate"><span class="pre">info.md</span></code> to <code class="docutils literal notranslate"><span class="pre">README.md</span></code> for HACS / HA Marketplace and document multi-gateway setup</p></li>
+<li><p>Update development/test environment to Python 3.14, Home Assistant <code class="docutils literal notranslate"><span class="pre">2026.11.3</span></code>, <code class="docutils literal notranslate"><span class="pre">pytest-homeassistant</span></code>, <code class="docutils literal notranslate"><span class="pre">ruff</span></code>, and <code class="docutils literal notranslate"><span class="pre">docker-compose.test.yaml</span></code></p></li>
+<li><p>Add automated test suite under <code class="docutils literal notranslate"><span class="pre">tests/</span></code> (including v2.2.10 -&gt; 2.3.0 upgrade test) and GitHub Actions workflow</p></li>
+</ul>
+</dd>
+</dl>
+</li>
+</ul>
+</section>
 <section id="id1">
 <h2>2.2.10 (2025-01-04)<a class="headerlink" href="#id1" title="Link to this heading"></a></h2>
 <ul class="simple">

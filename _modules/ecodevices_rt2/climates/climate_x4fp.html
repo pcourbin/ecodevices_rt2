@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ecodevices_rt2.climates.climate_x4fp &mdash; ecodevices_rt2 2.2.10 documentation</title>
+  <title>ecodevices_rt2.climates.climate_x4fp &mdash; ecodevices_rt2 2.3.0b0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/table.css?v=d445d2b1" />
@@ -13,7 +13,7 @@
   
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=6844b56b"></script>
+      <script src="../../../_static/documentation_options.js?v=41861a3c"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -77,20 +77,21 @@
            <div itemprop="articleBody">
              
   <h1>Source code for ecodevices_rt2.climates.climate_x4fp</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">inspect</span>
+<span></span><span class="sd">"""Climate platform for GCE Ecodevices RT2 X4FP."""</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClimateEntity</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClimateEntityFeature</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">HVACMode</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESET_AWAY</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESET_COMFORT</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESET_ECO</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESET_NONE</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClimateEntity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClimateEntityFeature</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.components.climate</span><span class="w"> </span><span class="kn">import</span> <span class="n">HVACMode</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.const</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnitOfTemperature</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">homeassistant.helpers.update_coordinator</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataUpdateCoordinator</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2</span><span class="w"> </span><span class="kn">import</span> <span class="n">EcoDevicesRT2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2</span><span class="w"> </span><span class="kn">import</span> <span class="n">X4FP</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2</span><span class="w"> </span><span class="kn">import</span> <span class="n">EcoDevicesRT2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyecodevices_rt2.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EcoDevicesRT2RequestError</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">..const</span><span class="w"> </span><span class="kn">import</span> <span class="n">PRESET_COMFORT_1</span>
@@ -113,6 +114,16 @@
 <div class="viewcode-block" id="Climate_X4FP">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">Climate_X4FP</span><span class="p">(</span><span class="n">EcoDevicesRT2Device</span><span class="p">,</span> <span class="n">ClimateEntity</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Representation of an X4FP fil pilote heater."""</span>
+
+    <span class="n">_attr_hvac_modes</span> <span class="o">=</span> <span class="n">MODE_LIST</span>
+    <span class="n">_attr_native_temperature_unit</span> <span class="o">=</span> <span class="n">UnitOfTemperature</span><span class="o">.</span><span class="n">CELSIUS</span>
+    <span class="n">_attr_preset_modes</span> <span class="o">=</span> <span class="n">PRESET_LIST</span>
+    <span class="n">_attr_supported_features</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">PRESET_MODE</span> <span class="o">|</span> <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">TURN_OFF</span> <span class="o">|</span> <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">TURN_ON</span>
+    <span class="p">)</span>
+    <span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="s2">"climate_x4fp"</span>
+
     <span class="n">RT2_TO_HA_STATE</span> <span class="o">=</span> <span class="p">{</span>
         <span class="mi">0</span><span class="p">:</span> <span class="n">PRESET_COMFORT</span><span class="p">,</span>
         <span class="mi">1</span><span class="p">:</span> <span class="n">PRESET_ECO</span><span class="p">,</span>
@@ -137,139 +148,111 @@
         <span class="n">coordinator</span><span class="p">:</span> <span class="n">DataUpdateCoordinator</span><span class="p">,</span>
         <span class="n">module_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
         <span class="n">zone_id</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-        <span class="n">suffix_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
-    <span class="p">):</span>
-        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">device_config</span><span class="p">,</span> <span class="n">ecort2</span><span class="p">,</span> <span class="n">coordinator</span><span class="p">,</span> <span class="n">suffix_name</span><span class="p">)</span>
+        <span class="n">suffix_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="n">parent_device_id</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize the X4FP climate entity."""</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">device_config</span><span class="p">,</span>
+            <span class="n">ecort2</span><span class="p">,</span>
+            <span class="n">coordinator</span><span class="p">,</span>
+            <span class="n">suffix_name</span><span class="p">,</span>
+            <span class="n">parent_device_id</span><span class="o">=</span><span class="n">parent_device_id</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_module_id</span> <span class="o">=</span> <span class="n">module_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_zone_id</span> <span class="o">=</span> <span class="n">zone_id</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_available</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">control</span> <span class="o">=</span> <span class="n">X4FP</span><span class="p">(</span><span class="n">ecort2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_module_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_zone_id</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_device_class</span> <span class="o">=</span> <span class="s2">&quot;climate__x4fp&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_device_class</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_fp_state</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_enable_turn_on_off_backwards_compatibility</span> <span class="o">=</span> <span class="kc">False</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_supported_features</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">TARGET_TEMPERATURE</span>
-            <span class="o">|</span> <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">TURN_OFF</span>
-            <span class="o">|</span> <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">TURN_ON</span>
-        <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_attr_translation_key</span> <span class="o">=</span> <span class="s2">&quot;climate__x4fp&quot;</span>
 
 <div class="viewcode-block" id="Climate_X4FP.get_mode">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.get_mode">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cached_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cached_ms</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the current X4FP mode."""</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="o">.</span><span class="n">get_mode</span><span class="p">(</span><span class="n">cached_ms</span><span class="o">=</span><span class="n">cached_ms</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Climate_X4FP.set_mode">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.set_mode">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">set_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">set_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set the X4FP mode."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">control</span><span class="o">.</span><span class="n">mode</span> <span class="o">=</span> <span class="n">mode</span></div>
 
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">temperature_unit</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the unit of measurement used by the platform.&quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">UnitOfTemperature</span><span class="o">.</span><span class="n">CELSIUS</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">available</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return true if entity is available."""</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">available</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_available</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">supported_features</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the list of supported features.&quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">ClimateEntityFeature</span><span class="o">.</span><span class="n">PRESET_MODE</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">available</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return true if switch is available.&quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_available</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">hvac_modes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the list of available hvac operation modes.</span>
-
-<span class="sd">        Need to be a subset of HVAC_MODES.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">MODE_LIST</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">hvac_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return hvac operation ie. heat, cool mode.</span>
-
-<span class="sd">        Need to be one of HVAC_MODE_*.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">hvac_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">HVACMode</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return hvac operation ie. heat, off mode."""</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">preset_mode</span> <span class="o">==</span> <span class="n">PRESET_NONE</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">HVACMode</span><span class="o">.</span><span class="n">OFF</span>
         <span class="k">return</span> <span class="n">HVACMode</span><span class="o">.</span><span class="n">HEAT</span>
 
     <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">preset_modes</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return a list of available preset modes.</span>
-
-<span class="sd">        Requires SUPPORT_PRESET_MODE.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">return</span> <span class="n">PRESET_LIST</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">preset_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Return the current preset mode, e.g., home, away, temp.</span>
-
-<span class="sd">        Requires SUPPORT_PRESET_MODE.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">preset_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Return the current preset mode."""</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_fp_state</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_mode</span><span class="p">()</span>
+            <span class="n">mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_mode</span><span class="p">()</span>
+            <span class="k">if</span> <span class="n">mode</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_fp_state</span> <span class="o">=</span> <span class="n">mode</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_available</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">_LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-                <span class="s2">&quot;Device data no retrieve </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2"> (</span><span class="si">%s</span><span class="s2">)&quot;</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-                <span class="n">e</span><span class="p">,</span>
-                <span class="n">inspect</span><span class="o">.</span><span class="n">iscoroutinefunction</span><span class="p">(</span><span class="nb">object</span><span class="p">),</span>
-            <span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="n">_LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Device data not retrieved </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_available</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">RT2_TO_HA_STATE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_fp_state</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Climate_X4FP.async_set_hvac_mode">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.async_set_hvac_mode">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_set_hvac_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hvac_mode</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set new hvac mode.&quot;&quot;&quot;</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_set_hvac_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">hvac_mode</span><span class="p">:</span> <span class="n">HVACMode</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set new hvac mode."""</span>
         <span class="k">if</span> <span class="n">hvac_mode</span> <span class="o">==</span> <span class="n">HVACMode</span><span class="o">.</span><span class="n">OFF</span><span class="p">:</span>
             <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_turn_off</span><span class="p">()</span>
         <span class="k">elif</span> <span class="n">hvac_mode</span> <span class="o">==</span> <span class="n">HVACMode</span><span class="o">.</span><span class="n">HEAT</span><span class="p">:</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_turn_on</span><span class="p">()</span>
-        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">coordinator</span><span class="o">.</span><span class="n">async_request_refresh</span><span class="p">()</span></div>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_turn_on</span><span class="p">()</span></div>
 
 
 <div class="viewcode-block" id="Climate_X4FP.async_turn_on">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.async_turn_on">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_turn_on</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Turn device on.&quot;&quot;&quot;</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_turn_on</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Turn device on."""</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_set_preset_mode</span><span class="p">(</span><span class="n">PRESET_COMFORT</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Climate_X4FP.async_turn_off">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.async_turn_off">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_turn_off</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Turn device off.&quot;&quot;&quot;</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_turn_off</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Turn device off."""</span>
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_set_preset_mode</span><span class="p">(</span><span class="n">PRESET_NONE</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Climate_X4FP.async_set_preset_mode">
 <a class="viewcode-back" href="../../../ecodevices_rt2.climates.html#ecodevices_rt2.climates.climate_x4fp.Climate_X4FP.async_set_preset_mode">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_set_preset_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preset_mode</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Set new preset mode.&quot;&quot;&quot;</span>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_set_preset_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">preset_mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Set new preset mode."""</span>
+        <span class="n">rt2_mode</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">HA_TO_RT2_STATE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">preset_mode</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rt2_mode</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">_LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"Unsupported preset mode </span><span class="si">%s</span><span class="s2"> for device </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">preset_mode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+            <span class="k">return</span>
+
         <span class="k">try</span><span class="p">:</span>
-            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">set_mode</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">HA_TO_RT2_STATE</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">preset_mode</span><span class="p">)</span>
-            <span class="p">)</span>
+            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">hass</span><span class="o">.</span><span class="n">async_add_executor_job</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">set_mode</span><span class="p">,</span> <span class="n">rt2_mode</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_available</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="k">except</span> <span class="n">EcoDevicesRT2RequestError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">except</span> <span class="n">EcoDevicesRT2RequestError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
             <span class="n">_LOGGER</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
-                <span class="s2">&quot;Error while changing mode (</span><span class="si">%s</span><span class="s2">) device </span><span class="si">%s</span><span class="s2">. Error: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span>
+                <span class="s2">"Error while changing mode (</span><span class="si">%s</span><span class="s2">) device </span><span class="si">%s</span><span class="s2">. Error: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span>
                 <span class="n">preset_mode</span><span class="p">,</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">_name</span><span class="p">,</span>
-                <span class="n">e</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+                <span class="n">err</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="n">_LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">&quot;Device data no retrieve </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="n">_LOGGER</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Device data not retrieved </span><span class="si">%s</span><span class="s2">: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_available</span> <span class="o">=</span> <span class="kc">False</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">async_write_ha_state</span><span class="p">()</span>
+            <span class="k">return</span>
 
         <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">coordinator</span><span class="o">.</span><span class="n">async_request_refresh</span><span class="p">()</span></div>
 </div>

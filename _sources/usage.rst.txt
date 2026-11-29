@@ -14,7 +14,7 @@ Default definition of platform in your configuration file:
         port: _PORT_                  # Optional, default: 80
         api_key: "_API_KEY_"
         scan_interval: 15             # Optional, default: 15 (seconds)
-        update_after_switch: 0.1        # Optional, default: 0 (seconds)
+        update_after_switch: 0.1        # Optional, default: 0.1 (seconds)
         devices:
           - name: Friendly Name Of Entity
             type: "_TYPE_"
@@ -46,8 +46,8 @@ Default definition of platform in your configuration file:
      - *OPTIONAL* Time to wait between two updates
      - Any value in second. Default: 15s
    * - `update_after_switch`
-     - *OPTIONAL* Time to wait before update a switch/light/climate juste after a change
-     - Any float value in second. Default: `0`
+     - *OPTIONAL* Time to wait before update a switch/light/climate just after a change
+     - Any float value in second. Default: `0.1`
 
        **ATTENTION**, if the value is too low, you may have trouble with the API.
    * - `devices` (**REQUIRED**)
@@ -143,9 +143,33 @@ Remember you can edit some parameters of your sensors according to `Home Assista
 .. _`switch`: https://www.home-assistant.io/integrations/switch
 .. _`sensor`: https://www.home-assistant.io/integrations/sensor
 .. _`climate`: https://www.home-assistant.io/integrations/climate
-.. _`climate`: https://www.home-assistant.io/integrations/climate
 .. _`binary_sensor`: https://www.home-assistant.io/integrations/binary_sensor
 .. _`light`: https://www.home-assistant.io/integrations/light
+
+Multiple EcoDevices RT2 gateways
+--------------------------------
+You can configure several EcoDevices RT2 gateways by adding multiple entries under ``ecodevices_rt2:``. Each gateway must have a unique ``name`` and its own ``host``, and using distinct device ``name`` values avoids ``_2`` suffixes on Home Assistant ``entity_id`` values:
+
+.. code-block:: yaml
+
+    ecodevices_rt2:
+      - name: EcoRT2 House
+        host: "192.168.0.20"
+        api_key: !secret rt2_house_api_key
+        devices:
+          - name: House Relay 1
+            type: "relay"
+            id: 1
+      - name: EcoRT2 Garage
+        host: "192.168.0.21"
+        api_key: !secret rt2_garage_api_key
+        devices:
+          - name: Garage Relay 1
+            type: "relay"
+            id: 1
+          - name: Garage Counter 1
+            type: "counter"
+            id: 1
 
 Advanced/API usage
 ------------------
@@ -195,8 +219,9 @@ Example
             api_get: "Index"
             api_get_value: "All"
             api_get_entry: "Index_TI1"
-            device_class: "power"
+            device_class: "energy"
             unit_of_measurement: "kWh"
+            state_class: "total_increasing"
             icon: "mdi:flash"
 
           - name: EnOcean Switch 1
@@ -265,9 +290,8 @@ You can define a DigitalInput (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_
      - Description
      - Parameters
    * - `binary_sensor` (**DEFAULT**)
-     - Create a `binary_sensor` which represents  a `digitalinput` connected to the `GCE Ecodevices RT2`_
+     - Create a `binary_sensor` which represents a `digitalinput` connected to the `GCE Ecodevices RT2`_
      - - `id`: **REQUIRED** Number of the digitalinput (between 1 and 12)
-       - `allow_zero`: *OPTIONAL* True/False
 
 
 ----------
@@ -411,7 +435,7 @@ Example
         api_key: "API_KEY_RT2"
         devices:
           - name: Relay 1
-            type: "relay"        # Using default component `sensor`
+            type: "relay"        # Using default component `switch`
             id: 1
           - name: Relay 2 as Light
             type: "relay"
@@ -473,16 +497,10 @@ You can define a Toroid (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_)).
      - Description
      - Parameters
    * - `sensor` (**DEFAULT**)
-     - - If `id` is between 1 and 4, create 4 `sensor` which represents a `Toroid` defined on the `GCE Ecodevices RT2`_
+     - Create 2 `sensor` which represent a `Toroid` defined on the `GCE Ecodevices RT2`_
 
-          #. `ConsumptionIndex` of the Toroid
-          #. `ConsumptionPrice` of the Toroid
-          #. `ProductionIndex` of the Toroid
-          #. `ProductionPrice` of the Toroid
-       - Else (`id`>4), create 2 `sensor` which represents a `Toroid` defined on the `GCE Ecodevices RT2`_
-
-          #. `Index` of the Toroid
-          #. `Price` of the Toroid
+       #. `Index` of the Toroid
+       #. `Price` of the Toroid
 
      - - `id`: **REQUIRED** Number of the Toroid (between 1 and 8)
        - `allow_zero`: *OPTIONAL* True/False
@@ -538,8 +556,8 @@ Example
         api_key: "API_KEY_RT2"
         devices:
         - name: Virtual Output 1
-            type: "virtualoutput"           # Using default component `sensor`
-            id: 1
+          type: "virtualoutput"           # Using default component `switch`
+          id: 1
         - name: Virtual Output 2 as Light
           type: "virtualoutput"
           component: "light"
@@ -560,11 +578,11 @@ You can define a X4FP (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_)).
    * - `climate` (**DEFAULT**)
      - Create a `climate` which represents a `X4FP` connected on the `GCE Ecodevices RT2`_
      - - `module`: **REQUIRED** Number of the X4FP module (1 or 2)
-       - `zone`: **REQUIRED** Number of the X4FP zone on the seleted module (between 1 and 4. 0 if you want to control all zone of the module.)
+       - `zone`: **REQUIRED** Number of the X4FP zone on the selected module (between 1 and 4)
    * - `switch`
      - Create a `switch` which represents a `X4FP` connected on the `GCE Ecodevices RT2`_
      - - `module`: **REQUIRED** Number of the X4FP module (1 or 2)
-       - `zone`: **REQUIRED** Number of the X4FP zone on the seleted module (between 1 and 4. 0 if you want to control all zone of the module.)
+       - `zone`: **REQUIRED** Number of the X4FP zone on the selected module (between 1 and 4)
 
 ----------
 Example
