@@ -14,8 +14,8 @@ DEFAULT_ICON_CURRENCY = "mdi:currency-eur"
 DEFAULT_ICON_ENERGY = "mdi:flash"
 DEFAULT_ICON_HEATER = "mdi:radiator"
 
-PRESET_COMFORT_1 = "Comfort-1"
-PRESET_COMFORT_2 = "Comfort-2"
+PRESET_COMFORT_1 = "comfort-1"
+PRESET_COMFORT_2 = "comfort-2"
 
 
 CONF_API_RESPONSE_ENTRY = "status"

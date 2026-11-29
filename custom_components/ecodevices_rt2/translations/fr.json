@@ -14,8 +14,8 @@
         "state_attributes": {
           "preset_mode": {
             "state": {
-              "Comfort-1": "Confort -1",
-              "Comfort-2": "Confort -2"
+              "comfort-1": "Confort -1",
+              "comfort-2": "Confort -2"
             }
           }
         }
