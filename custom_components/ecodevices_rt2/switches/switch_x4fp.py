@@ -31,9 +31,10 @@ class Switch_X4FP(Switch_EcoDevicesRT2):
         if not self._icon:
             self._icon = DEFAULT_ICON_HEATER
 
-    def get_status(self, cached_ms: int | None = None) -> bool:
+    def get_status(self, cached_ms: int | None = None) -> bool | None:
         """Return true if X4FP is in Comfort mode."""
-        return self.control.get_mode(cached_ms=cached_ms) == 0
+        mode = self.control.get_mode(cached_ms=cached_ms)
+        return None if mode is None else mode == 0
 
     def set_on(self) -> bool:
         """Set X4FP to Comfort mode."""

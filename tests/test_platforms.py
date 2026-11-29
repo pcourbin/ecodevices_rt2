@@ -436,3 +436,99 @@ async def test_entity_error_branches_and_base_fallbacks(
         assert base_sw.set_on() is False
         assert base_sw.set_off() is False
         assert base_sn.get_property() is None
+
+
+async def test_real_pyecodevices_rt2_2_0_0_integration(hass: HomeAssistant, sample_entry_data: dict) -> None:
+    """End-to-end test against the real pyecodevices-rt2==2.0.0 library (HTTP mocked)."""
+    payloads = {
+        "Index=All": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "Index_C1": 1234,
+            "Index_TI1": 999,
+            "Index_TORE1": 3000,
+        },
+        "Price=all": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "Price_C1": 12.34,
+            "Price_TORE1": 90.0,
+        },
+        "Price=E": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "Price_TI1": 150.0,
+        },
+        "Get=D": {"product": "EcoDevices_RT", "status": "Success", "D1": 1},
+        "Get=R": {"product": "EcoDevices_RT", "status": "Success", "R1": 1, "R2": 0},
+        "Get=VO": {"product": "EcoDevices_RT", "status": "Success", "VO1": 1, "VO2": 0},
+        "Get=FP": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "FP1 Zone 1": "Eco",
+            "FP1 Zone 2": "Confort",
+        },
+        "Get=XENO": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "ENO ANALOG1": 21.5,
+            "ENO ACTIONNEUR1": 1,
+            "ENO ACTIONNEUR2": 0,
+        },
+        "Get=XTHL": {
+            "product": "EcoDevices_RT",
+            "status": "Success",
+            "THL1-TEMP": 20.4,
+            "THL1-HUM": 55.0,
+            "THL1-LUM": 320,
+        },
+        "Get=S": {"product": "EcoDevices_RT", "status": "Success", "INSTANT_POSTE1": 450, "P1_SSP2": 0},
+        "Index=S": {"product": "EcoDevices_RT", "status": "Success", "INDEX_POSTE1": 100.5, "P1_SSP2": 0},
+        "DIndex=S": {"product": "EcoDevices_RT", "status": "Success", "DAY_INDEX_POSTE1": 5.2, "P1_SSP2": 0},
+        "Price=S": {"product": "EcoDevices_RT", "status": "Success", "PRICE_POSTE1": 20.1, "P1_SSP2": 0},
+        "DPrice=S": {"product": "EcoDevices_RT", "status": "Success", "DAY_PRICE_POSTE1": 1.05, "P1_SSP2": 0},
+    }
+
+    def fake_session_get(self, url: str, params: str = "", timeout: int = 10):
+        resp = MagicMock()
+        resp.raise_for_status.return_value = None
+        resp.request.url = f"{url}&{params}"
+        resp.json.return_value = payloads.get(params, {"product": "EcoDevices_RT", "status": "Success"})
+        return resp
+
+    with patch("requests.Session.get", new=fake_session_get):
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="EcoRT2",
+            data=sample_entry_data,
+            unique_id=f"{DOMAIN}, EcoRT2",
+        )
+        entry.add_to_hass(hass)
+
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+
+        assert hass.states.get("sensor.api_sensor").state == "999"
+        assert hass.states.get("sensor.counter_1_index").state == "1234"
+        assert hass.states.get("binary_sensor.digitalinput_1").state == "on"
+        assert hass.states.get("switch.relay_1").state == "on"
+        assert hass.states.get("light.relay_2").state == "off"
+        assert hass.states.get("climate.heater_z1").attributes[ATTR_PRESET_MODE] == PRESET_ECO
+        assert hass.states.get("switch.heater_z2").state == "on"
+        assert hass.states.get("sensor.xthl_1_temperature").state == "20.4"
+
+        await hass.services.async_call(
+            SWITCH_DOMAIN,
+            SERVICE_TURN_OFF,
+            {ATTR_ENTITY_ID: "switch.relay_1"},
+            blocking=True,
+        )
+        await hass.services.async_call(
+            CLIMATE_DOMAIN,
+            SERVICE_SET_PRESET_MODE,
+            {ATTR_ENTITY_ID: "climate.heater_z1", ATTR_PRESET_MODE: PRESET_NONE},
+            blocking=True,
+        )
+
+        assert await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()

@@ -143,7 +143,6 @@ Remember you can edit some parameters of your sensors according to `Home Assista
 .. _`switch`: https://www.home-assistant.io/integrations/switch
 .. _`sensor`: https://www.home-assistant.io/integrations/sensor
 .. _`climate`: https://www.home-assistant.io/integrations/climate
-.. _`climate`: https://www.home-assistant.io/integrations/climate
 .. _`binary_sensor`: https://www.home-assistant.io/integrations/binary_sensor
 .. _`light`: https://www.home-assistant.io/integrations/light
 
@@ -220,8 +219,9 @@ Example
             api_get: "Index"
             api_get_value: "All"
             api_get_entry: "Index_TI1"
-            device_class: "power"
+            device_class: "energy"
             unit_of_measurement: "kWh"
+            state_class: "total_increasing"
             icon: "mdi:flash"
 
           - name: EnOcean Switch 1
@@ -290,9 +290,8 @@ You can define a DigitalInput (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_
      - Description
      - Parameters
    * - `binary_sensor` (**DEFAULT**)
-     - Create a `binary_sensor` which represents  a `digitalinput` connected to the `GCE Ecodevices RT2`_
+     - Create a `binary_sensor` which represents a `digitalinput` connected to the `GCE Ecodevices RT2`_
      - - `id`: **REQUIRED** Number of the digitalinput (between 1 and 12)
-       - `allow_zero`: *OPTIONAL* True/False
 
 
 ----------
@@ -498,16 +497,10 @@ You can define a Toroid (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_)).
      - Description
      - Parameters
    * - `sensor` (**DEFAULT**)
-     - - If `id` is between 1 and 4, create 4 `sensor` which represents a `Toroid` defined on the `GCE Ecodevices RT2`_
+     - Create 2 `sensor` which represent a `Toroid` defined on the `GCE Ecodevices RT2`_
 
-          #. `ConsumptionIndex` of the Toroid
-          #. `ConsumptionPrice` of the Toroid
-          #. `ProductionIndex` of the Toroid
-          #. `ProductionPrice` of the Toroid
-       - Else (`id`>4), create 2 `sensor` which represents a `Toroid` defined on the `GCE Ecodevices RT2`_
-
-          #. `Index` of the Toroid
-          #. `Price` of the Toroid
+       #. `Index` of the Toroid
+       #. `Price` of the Toroid
 
      - - `id`: **REQUIRED** Number of the Toroid (between 1 and 8)
        - `allow_zero`: *OPTIONAL* True/False
@@ -585,11 +578,11 @@ You can define a X4FP (see from the `GCE Ecodevices RT2 API`_ (or `PDF`_)).
    * - `climate` (**DEFAULT**)
      - Create a `climate` which represents a `X4FP` connected on the `GCE Ecodevices RT2`_
      - - `module`: **REQUIRED** Number of the X4FP module (1 or 2)
-       - `zone`: **REQUIRED** Number of the X4FP zone on the seleted module (between 1 and 4. 0 if you want to control all zone of the module.)
+       - `zone`: **REQUIRED** Number of the X4FP zone on the selected module (between 1 and 4)
    * - `switch`
      - Create a `switch` which represents a `X4FP` connected on the `GCE Ecodevices RT2`_
      - - `module`: **REQUIRED** Number of the X4FP module (1 or 2)
-       - `zone`: **REQUIRED** Number of the X4FP zone on the seleted module (between 1 and 4. 0 if you want to control all zone of the module.)
+       - `zone`: **REQUIRED** Number of the X4FP zone on the selected module (between 1 and 4)
 
 ----------
 Example

@@ -38,6 +38,7 @@ sys.path.insert(0, str(config_dir))
 def build_fake_pyecodevices():
     client = MagicMock()
     client.host = "192.168.0.20"
+    client.port = 80
     client._port = 80
     client._cached = {
         "Get=D": {}, "Get=R": {}, "Get=S": {}, "Get=VO": {},

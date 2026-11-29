@@ -67,6 +67,7 @@ async def test_setup_and_unload_multiple_entries(
     assert await hass.config_entries.async_unload(entry1.entry_id)
     await hass.async_block_till_done()
 
+    mock_ecort2.close.assert_called_once()
     assert entry1.state is ConfigEntryState.NOT_LOADED
     assert entry2.state is ConfigEntryState.LOADED
     assert entry2.runtime_data.name == "EcoRT2_2"
@@ -182,7 +183,7 @@ async def test_multiple_gateways_yaml_with_devices_and_isolated_caches(
     def make_client(host: str, port: int = 80, apikey: str = "", cached_ms: int = 0) -> MagicMock:
         client = MagicMock()
         client.host = host
-        client._port = port
+        client.port = port
         client._cached = shared_default_cache
         client._cached_ms = cached_ms
         client.ping.return_value = True

@@ -45,7 +45,7 @@ class EcoDevicesRT2Device(CoordinatorEntity):
         self._zone_id = device_config.get(CONF_ZONE_ID, "")
         self._subpost_id = device_config.get(CONF_SUBPOST_ID, "")
 
-        self._configuration_url = f"http://{self.ecort2.host}:{self.ecort2._port}"
+        self._configuration_url = f"http://{self.ecort2.host}:{self.ecort2.port}"
 
         self._attr_unique_id = "_".join([DOMAIN, self.ecort2.host, self._component, slugify(self._attr_name)])
 

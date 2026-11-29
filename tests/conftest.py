@@ -19,7 +19,7 @@ def mock_ecort2() -> Generator[MagicMock]:
     """Mock EcoDevicesRT2 client and device controllers."""
     client = MagicMock()
     client.host = "192.168.0.20"
-    client._port = 80
+    client.port = 80
     client._cached = {}
     client._cached_ms = -1
     client.ping.return_value = True

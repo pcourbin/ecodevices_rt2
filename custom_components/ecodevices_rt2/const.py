@@ -2,15 +2,9 @@
 
 DOMAIN = "ecodevices_rt2"
 
-CONTROLLER = "controller"
-COORDINATOR = "coordinator"
-CONFIG = "config"
-PARENT_DEVICE_ID = "parent_device_id"
-
 CONF_STATE_CLASS = "state_class"
 CONF_DEVICE_CLASS = "device_class"
 
-UNDO_UPDATE_LISTENER = "undo_update_listener"
 DEFAULT_SCAN_INTERVAL = 15
 DEFAULT_UPDATE_AFTER_SWITCH = 0.1
 CONF_UPDATE_AFTER_SWITCH = "update_after_switch"

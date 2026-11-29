@@ -41,9 +41,10 @@ class Switch_API(Switch_EcoDevicesRT2):
         if not self._icon:
             self._icon = DEFAULT_ICON_SWITCH
 
-    def get_status(self, cached_ms: int | None = None) -> bool:
+    def get_status(self, cached_ms: int | None = None) -> bool | None:
         """Return switch status from cached API response."""
-        return self.ecort2.get(self._get, self._get_value, self._get_entry, cached_ms=cached_ms) == 1
+        value = self.ecort2.get(self._get, self._get_value, self._get_entry, cached_ms=cached_ms)
+        return None if value is None else value == 1
 
     def set_on(self) -> bool:
         """Turn switch on via API."""

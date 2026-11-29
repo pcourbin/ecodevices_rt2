@@ -9,7 +9,7 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/pcourbin/ecodevices_rt2/issues",
   "requirements": [
-    "pyecodevices-rt2==1.3.4"
+    "pyecodevices-rt2==2.0.0"
   ],
-  "version": "2.2.10"
+  "version": "2.3.0"
 }

@@ -37,9 +37,10 @@ class Light_API(Light_EcoDevicesRT2):
         self._off_get = off_get
         self._off_get_value = off_get_value
 
-    def get_status(self, cached_ms: int | None = None) -> bool:
+    def get_status(self, cached_ms: int | None = None) -> bool | None:
         """Return light status from cached API response."""
-        return self.ecort2.get(self._get, self._get_value, self._get_entry, cached_ms=cached_ms) == 1
+        value = self.ecort2.get(self._get, self._get_value, self._get_entry, cached_ms=cached_ms)
+        return None if value is None else value == 1
 
     def set_on(self) -> bool:
         """Turn light on via API."""

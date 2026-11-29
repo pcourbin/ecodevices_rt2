@@ -250,7 +250,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry
 
 async def async_unload_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        await hass.async_add_executor_job(entry.runtime_data.controller.close)
+    return unload_ok
 
 
 def build_device_list(devices_config: list) -> list:
