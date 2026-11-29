@@ -167,6 +167,28 @@ Full Example
         type: "xthl"
         id: 1
 
+Multiple Gateways Example
+-------------------------
+To configure multiple EcoDevices RT2 gateways, list each gateway under ``ecodevices_rt2:`` with a unique ``name`` and ``host`` (and preferably distinct device names):
+
+.. code-block:: yaml
+
+ ecodevices_rt2:
+  - name: EcoRT2 House
+    host: "192.168.0.20"
+    api_key: !secret rt2_house_api_key
+    devices:
+      - name: House Relay 1
+        type: "relay"
+        id: 1
+  - name: EcoRT2 Garage
+    host: "192.168.0.21"
+    api_key: !secret rt2_garage_api_key
+    devices:
+      - name: Garage Relay 1
+        type: "relay"
+        id: 1
+
 Credits
 -------
 

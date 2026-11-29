@@ -147,6 +147,31 @@ Remember you can edit some parameters of your sensors according to `Home Assista
 .. _`binary_sensor`: https://www.home-assistant.io/integrations/binary_sensor
 .. _`light`: https://www.home-assistant.io/integrations/light
 
+Multiple EcoDevices RT2 gateways
+--------------------------------
+You can configure several EcoDevices RT2 gateways by adding multiple entries under ``ecodevices_rt2:``. Each gateway must have a unique ``name`` and its own ``host``, and using distinct device ``name`` values avoids ``_2`` suffixes on Home Assistant ``entity_id`` values:
+
+.. code-block:: yaml
+
+    ecodevices_rt2:
+      - name: EcoRT2 House
+        host: "192.168.0.20"
+        api_key: !secret rt2_house_api_key
+        devices:
+          - name: House Relay 1
+            type: "relay"
+            id: 1
+      - name: EcoRT2 Garage
+        host: "192.168.0.21"
+        api_key: !secret rt2_garage_api_key
+        devices:
+          - name: Garage Relay 1
+            type: "relay"
+            id: 1
+          - name: Garage Counter 1
+            type: "counter"
+            id: 1
+
 Advanced/API usage
 ------------------
 To use ecodevices_rt2, you can directly use parameters from the `GCE Ecodevices RT2 API`_ (or `PDF`_).

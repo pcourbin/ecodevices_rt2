@@ -1,16 +1,20 @@
 """Tests for GCE Ecodevices RT2 setup and unload."""
 
 from unittest.mock import MagicMock
+from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.setup import async_setup_component
 from pyecodevices_rt2.exceptions import EcoDevicesRT2ConnectError
 from pytest_homeassistant.common import MockConfigEntry
 from requests.exceptions import Timeout
 
 from custom_components.ecodevices_rt2 import build_device_list
+from custom_components.ecodevices_rt2.const import CONTROLLER
 from custom_components.ecodevices_rt2.const import DOMAIN
+from custom_components.ecodevices_rt2.const import PARENT_DEVICE_ID
 
 
 async def test_async_setup_yaml_import(hass: HomeAssistant, mock_ecort2: MagicMock) -> None:
@@ -169,3 +173,97 @@ def test_build_device_list_skips_invalid_configs() -> None:
     )
     assert len(devices) == 1
     assert devices[0]["name"] == "Valid"
+
+
+async def test_multiple_gateways_yaml_with_devices_and_isolated_caches(
+    hass: HomeAssistant,
+) -> None:
+    """Test configuring two EcoDevices RT2 gateways with isolated caches and parent devices."""
+    shared_default_cache = {"Get=R": {}}
+
+    def make_client(host: str, port: int = 80, apikey: str = "", cached_ms: int = 0) -> MagicMock:
+        client = MagicMock()
+        client.host = host
+        client._port = port
+        client._cached = shared_default_cache
+        client._cached_ms = cached_ms
+        client.ping.return_value = True
+        client.get_all_cached.return_value = {}
+        client.get.return_value = 42
+        return client
+
+    config = {
+        DOMAIN: [
+            {
+                "name": "EcoRT2 House",
+                "host": "192.168.0.20",
+                "api_key": "key_house",
+                "devices": [
+                    {
+                        "name": "House API Sensor",
+                        "type": "api",
+                        "component": "sensor",
+                        "api_get": "HouseCmd",
+                        "api_get_value": "1",
+                        "api_get_entry": "VAL",
+                    },
+                    {"name": "House Relay 1", "type": "relay", "id": 1},
+                ],
+            },
+            {
+                "name": "EcoRT2 Garage",
+                "host": "192.168.0.21",
+                "api_key": "key_garage",
+                "devices": [
+                    {"name": "Garage Relay 1", "type": "relay", "id": 1},
+                    {"name": "Garage Counter 1", "type": "counter", "id": 1},
+                ],
+            },
+        ]
+    }
+
+    with (
+        patch("custom_components.ecodevices_rt2.EcoDevicesRT2", side_effect=make_client),
+        patch("custom_components.ecodevices_rt2.switches.switch_relay.Relay") as mock_relay,
+        patch("custom_components.ecodevices_rt2.sensors.sensor_counter.Counter") as mock_counter,
+    ):
+        mock_relay.return_value.get_status.return_value = True
+        mock_counter.return_value.get_value.return_value = 789
+        mock_counter.return_value.get_price.return_value = 9.99
+
+        assert await async_setup_component(hass, DOMAIN, config)
+        await hass.async_block_till_done()
+
+        entries = {e.title: e for e in hass.config_entries.async_entries(DOMAIN)}
+        assert set(entries.keys()) == {"EcoRT2 House", "EcoRT2 Garage"}
+        assert all(e.state is ConfigEntryState.LOADED for e in entries.values())
+
+        house_data = hass.data[DOMAIN][entries["EcoRT2 House"].entry_id]
+        garage_data = hass.data[DOMAIN][entries["EcoRT2 Garage"].entry_id]
+
+        # Caches are isolated per gateway instance (HouseCmd=1 must not leak to Garage)
+        assert house_data[CONTROLLER]._cached is not garage_data[CONTROLLER]._cached
+        assert "HouseCmd=1" in house_data[CONTROLLER]._cached
+        assert "HouseCmd=1" not in garage_data[CONTROLLER]._cached
+
+        # Entities from both gateways are loaded
+        assert hass.states.get("sensor.house_api_sensor").state == "42"
+        assert hass.states.get("switch.house_relay_1").state == "on"
+        assert hass.states.get("switch.garage_relay_1").state == "on"
+        assert hass.states.get("sensor.garage_counter_1_index").state == "789"
+        assert hass.states.get("sensor.garage_counter_1_price").state == "9.99"
+
+        # Child devices link to their respective gateway parent device
+        dev_reg = dr.async_get(hass)
+        house_devices = dr.async_entries_for_config_entry(dev_reg, entries["EcoRT2 House"].entry_id)
+        garage_devices = dr.async_entries_for_config_entry(dev_reg, entries["EcoRT2 Garage"].entry_id)
+        assert house_data[PARENT_DEVICE_ID] != garage_data[PARENT_DEVICE_ID]
+        assert any(d.via_device_id == house_data[PARENT_DEVICE_ID] for d in house_devices)
+        assert any(d.via_device_id == garage_data[PARENT_DEVICE_ID] for d in garage_devices)
+
+        # Unloading House gateway leaves Garage gateway loaded and functional
+        assert await hass.config_entries.async_unload(entries["EcoRT2 House"].entry_id)
+        await hass.async_block_till_done()
+        assert entries["EcoRT2 House"].state is ConfigEntryState.NOT_LOADED
+        assert entries["EcoRT2 Garage"].state is ConfigEntryState.LOADED
+        assert hass.states.get("switch.garage_relay_1").state == "on"
