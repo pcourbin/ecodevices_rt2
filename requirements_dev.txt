@@ -4,6 +4,5 @@ pre-commit
 ruff
 Sphinx>=7.0.0
 sphinx_rtd_theme
-bump2version==1.0.1
 python-dotenv==1.0.1
 colorlog==6.9.0

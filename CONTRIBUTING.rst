@@ -154,12 +154,15 @@ Before you submit a pull request, check that it meets these guidelines:
 Deploying
 ---------
 
-A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in HISTORY.rst).
-Then run::
+A reminder for the maintainers on how to release a new version:
 
-$ bump2version patch # possible: major / minor / patch
-$ git push
-$ git push --tags
+1. Update ``"version"`` in ``custom_components/ecodevices_rt2/manifest.json`` (also used by ``docs/conf.py``).
+2. Add an entry in ``HISTORY.rst``.
+3. Commit your changes, create a tag (``vX.Y.Z``) and push (or publish a GitHub Release)::
+
+    $ git add custom_components/ecodevices_rt2/manifest.json HISTORY.rst
+    $ git commit -m "Bump version: X.Y.Z"
+    $ git tag vX.Y.Z
+    $ git push && git push --tags
 
 .. _`Visual Studio Code + devcontainer`: https://developers.home-assistant.io/docs/development_environment/
