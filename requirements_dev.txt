@@ -4,5 +4,5 @@ pre-commit
 ruff
 Sphinx>=9.2.0
 sphinx_rtd_theme
-python-dotenv==1.0.1
+python-dotenv==1.2.4
 colorlog==6.12.0
