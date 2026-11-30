@@ -2,7 +2,7 @@ homeassistant==2026.11.3
 pyecodevices-rt2==2.0.0
 pre-commit
 ruff
-Sphinx>=7.0.0
+Sphinx>=9.2.0
 sphinx_rtd_theme
 python-dotenv==1.0.1
 colorlog==6.12.0
