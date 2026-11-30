@@ -5,4 +5,4 @@ ruff
 Sphinx>=7.0.0
 sphinx_rtd_theme
 python-dotenv==1.0.1
-colorlog==6.9.0
+colorlog==6.12.0
