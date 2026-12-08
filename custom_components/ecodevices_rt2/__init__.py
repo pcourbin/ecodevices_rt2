@@ -18,11 +18,13 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.util import slugify
 from pyecodevices_rt2 import EcoDevicesRT2
 from pyecodevices_rt2.exceptions import EcoDevicesRT2ConnectError
 from pyecodevices_rt2.exceptions import EcoDevicesRT2RequestError
@@ -63,6 +65,11 @@ from .const import DEFAULT_SCAN_INTERVAL
 from .const import DEFAULT_UPDATE_AFTER_SWITCH
 from .const import DOMAIN
 from .const import TYPE_API
+from .const import TYPE_COUNTER
+from .const import TYPE_POST
+from .const import TYPE_SUPPLIERINDEX
+from .const import TYPE_TOROID
+from .const import TYPE_XTHL
 
 PLATFORMS = [
     Platform.SWITCH,
@@ -235,6 +242,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry
         _LOGGER.debug("Load component %s.", component)
         devices_by_platform[component] = filter_device_list(devices, component)
 
+    remove_stale_registry_entries(hass, entry, ecort2.host, devices)
+
     entry.runtime_data = EcoDevicesRT2RuntimeData(
         name=entry.data[CONF_NAME],
         controller=ecort2,
@@ -312,3 +321,67 @@ def build_device_list(devices_config: list) -> list:
 def filter_device_list(devices: list, component: str) -> list:
     """Filter device list by component."""
     return [d for d in devices if d[CONF_COMPONENT] == component]
+
+
+def remove_stale_registry_entries(
+    hass: HomeAssistant,
+    entry: EcoDevicesRT2ConfigEntry,
+    host: str,
+    devices: list[dict],
+) -> None:
+    """Remove devices and entities that are no longer in the YAML configuration."""
+    suffixes_by_type = {
+        TYPE_COUNTER: ("Index", "Price"),
+        TYPE_POST: ("Index", "Price", "IndexDay", "PriceDay", "Instant"),
+        TYPE_SUPPLIERINDEX: ("Index", "Price"),
+        TYPE_TOROID: ("Index", "Price"),
+        TYPE_XTHL: ("Temperature", "Humidity", "Luminance"),
+    }
+
+    desired_device_identifiers = {
+        (DOMAIN, slugify(device[CONF_NAME])) for device in devices
+    }
+    desired_unique_ids = set()
+    for device in devices:
+        component = device[CONF_COMPONENT]
+        device_names = (
+            f"{device[CONF_NAME]} {suffix}"
+            for suffix in suffixes_by_type.get(device[CONF_TYPE], ("",))
+        )
+        for device_name in device_names:
+            desired_unique_ids.add(
+                "_".join(
+                    [
+                        DOMAIN,
+                        host,
+                        component,
+                        slugify(device_name),
+                    ]
+                )
+            )
+
+    entity_registry = er.async_get(hass)
+    stale_entity_ids = set()
+    host_prefix = f"{DOMAIN}_{host}_"
+    for entity_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+        if entity_entry.unique_id not in desired_unique_ids and (
+            entity_entry.unique_id.startswith(host_prefix)
+        ):
+            stale_entity_ids.add(entity_entry.entity_id)
+
+    device_registry = dr.async_get(hass)
+    stale_device_ids = set()
+    for device_entry in dr.async_entries_for_config_entry(device_registry, entry.entry_id):
+        if (DOMAIN, host) in device_entry.identifiers:
+            continue
+        if not device_entry.identifiers.intersection(desired_device_identifiers):
+            stale_device_ids.add(device_entry.id)
+            for entity_entry in er.async_entries_for_config_entry(entity_registry, entry.entry_id):
+                if entity_entry.device_id == device_entry.id:
+                    stale_entity_ids.add(entity_entry.entity_id)
+
+    for entity_id in stale_entity_ids:
+        entity_registry.async_remove(entity_id)
+
+    for device_id in stale_device_ids:
+        device_registry.async_remove_device(device_id)
