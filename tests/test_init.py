@@ -6,6 +6,7 @@ from unittest.mock import patch
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pyecodevices_rt2.exceptions import EcoDevicesRT2ConnectError
 from pytest_homeassistant.common import MockConfigEntry
@@ -132,6 +133,44 @@ async def test_setup_entry_without_devices_key(
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_removed_yaml_devices_are_removed(
+    hass: HomeAssistant, mock_ecort2: MagicMock, sample_entry_data: dict
+) -> None:
+    """Test devices removed from YAML are removed from entities and registries."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="EcoRT2",
+        data=sample_entry_data,
+        unique_id=f"{DOMAIN}, EcoRT2",
+    )
+    entry.add_to_hass(hass)
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.relay_1") is not None
+
+    updated_data = {**sample_entry_data, "devices": []}
+    hass.config_entries.async_update_entry(entry, data=updated_data)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert hass.states.get("switch.relay_1") is None
+
+    entity_registry = er.async_get(hass)
+    assert not any(
+        item.entity_id == "switch.relay_1"
+        for item in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
+    )
+
+    device_registry = dr.async_get(hass)
+    relay_devices = [
+        device
+        for device in dr.async_entries_for_config_entry(device_registry, entry.entry_id)
+        if device.name == "Relay 1"
+    ]
+    assert relay_devices == []
 
 
 async def test_coordinator_update_failed_marks_entities_unavailable(
