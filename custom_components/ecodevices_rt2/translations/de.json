@@ -1,0 +1,24 @@
+{
+  "title": "GCE Ecodevices RT2",
+  "config": {
+    "step": {
+      "user": {
+        "description": "Die Einrichtung erfolgt über configuration.yaml. Siehe Dokumentation: {doc_url}."
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "climate_x4fp": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "comfort-1": "Komfort -1",
+              "comfort-2": "Komfort -2"
+            }
+          }
+        }
+      }
+    }
+  }
+}
