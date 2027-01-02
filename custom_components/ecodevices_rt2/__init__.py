@@ -23,6 +23,7 @@ from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.helpers.update_coordinator import UpdateFailed
+from homeassistant.util import slugify
 from pyecodevices_rt2 import EcoDevicesRT2
 from pyecodevices_rt2.exceptions import EcoDevicesRT2ConnectError
 from pyecodevices_rt2.exceptions import EcoDevicesRT2RequestError
@@ -38,6 +39,7 @@ from .const import CONF_API_OFF_GET_VALUE
 from .const import CONF_API_ON_GET
 from .const import CONF_API_ON_GET_VALUE
 from .const import CONF_COMPONENT
+from .const import CONF_DEVICE
 from .const import CONF_DEVICES
 from .const import CONF_ICON_HUMIDITY
 from .const import CONF_ICON_ILLUMINANCE
@@ -92,6 +94,7 @@ DEVICE_CONFIG_SCHEMA_ENTRY = vol.Schema(
     {
         vol.Required(CONF_NAME): cv.string,
         vol.Required(CONF_TYPE): cv.string,
+        vol.Optional(CONF_DEVICE): cv.string,
         vol.Optional(CONF_COMPONENT): cv.string,
         vol.Optional(CONF_ID): cv.positive_int,
         vol.Optional(CONF_ALLOW_ZERO): cv.boolean,
@@ -253,6 +256,18 @@ async def async_unload_entry(hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntr
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         await hass.async_add_executor_job(entry.runtime_data.controller.close)
     return unload_ok
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: EcoDevicesRT2ConfigEntry, device_entry: dr.DeviceEntry
+) -> bool:
+    """Allow to delete a device which is no longer defined in the configuration."""
+    in_use = {(DOMAIN, entry.runtime_data.controller.host)}
+    in_use.update(
+        (DOMAIN, slugify(device_config.get(CONF_DEVICE) or device_config[CONF_NAME]))
+        for device_config in build_device_list(entry.data.get(CONF_DEVICES, []))
+    )
+    return not in_use & device_entry.identifiers
 
 
 def build_device_list(devices_config: list) -> list:
