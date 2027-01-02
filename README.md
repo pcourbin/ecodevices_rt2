@@ -34,6 +34,7 @@ See https://pcourbin.github.io/ecodevices_rt2
 - Add X4FP (Heater) as climate or switch
 - Add XTHL as sensor (Temperature, Humidity and Luminance)
 - Add any sensor/actuator from your EcoRT2 from [Ecodevices RT2 API](https://gce.ovh/wiki/index.php?title=API_EDRT) (or [PDF](https://forum.gce-electronics.com/uploads/default/original/2X/1/1471f212a720581eb3a04c5ea632bb961783b9a0.pdf))
+- Group several entries into one Home Assistant device with the optional `device` key
 
 ## Installation
 
@@ -158,6 +159,28 @@ ecodevices_rt2:
         type: "xthl"
         id: 1
 ```
+
+## Grouping entries into one device
+
+By default, each entry under `devices:` creates its own Home Assistant device. Entries of a same gateway sharing the same optional `device` value are grouped into a single device with that name:
+
+```yaml
+ecodevices_rt2:
+  - name: EcoRT2
+    host: "192.168.0.20"
+    api_key: !secret rt2_api_key
+    devices:
+      - name: Water heater energy
+        device: Water heater
+        type: "toroid"
+        id: 1
+      - name: Water heater counter
+        device: Water heater
+        type: "counter"
+        id: 1
+```
+
+Entity names and unique IDs still come from `name`, so adding `device` to an existing entry keeps its `entity_id` (for a new entry, Home Assistant may prefix the `entity_id` with the device name). The device left empty can then be deleted from its device page.
 
 ## Multiple Gateways Example
 

@@ -6,11 +6,13 @@ from unittest.mock import patch
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
 from pyecodevices_rt2.exceptions import EcoDevicesRT2ConnectError
 from pytest_homeassistant.common import MockConfigEntry
 from requests.exceptions import Timeout
 
+from custom_components.ecodevices_rt2 import async_remove_config_entry_device
 from custom_components.ecodevices_rt2 import build_device_list
 from custom_components.ecodevices_rt2.const import DOMAIN
 
@@ -266,3 +268,35 @@ async def test_multiple_gateways_yaml_with_devices_and_isolated_caches(
         assert entries["EcoRT2 House"].state is ConfigEntryState.NOT_LOADED
         assert entries["EcoRT2 Garage"].state is ConfigEntryState.LOADED
         assert hass.states.get("switch.garage_relay_1").state == "on"
+
+
+async def test_device_key_groups_entries(hass: HomeAssistant, mock_ecort2: MagicMock, sample_entry_data: dict) -> None:
+    """Test adding "device" groups existing entries, keeps entity_ids and allows to delete the unused devices."""
+    devices = [
+        {"name": "Toroid 1", "type": "toroid", "id": 1},
+        {"name": "Counter 1", "type": "counter", "id": 1},
+    ]
+    data = {**sample_entry_data, "devices": devices}
+    entry = MockConfigEntry(domain=DOMAIN, title="EcoRT2", data=data, unique_id=f"{DOMAIN}, EcoRT2")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    hass.config_entries.async_update_entry(
+        entry, data={**data, "devices": [{**device, "device": "Water heater"} for device in devices]}
+    )
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    device_registry = dr.async_get(hass)
+    entity_registry = er.async_get(hass)
+    group = device_registry.async_get_device_by_identifier((DOMAIN, "water_heater"), entry.entry_id)
+    assert group.name == "Water heater"
+    assert entity_registry.async_get("sensor.toroid_1_index").device_id == group.id
+    assert entity_registry.async_get("sensor.counter_1_index").device_id == group.id
+
+    unused = device_registry.async_get_device_by_identifier((DOMAIN, "toroid_1"), entry.entry_id)
+    gateway = device_registry.async_get_device_by_identifier((DOMAIN, "192.168.0.20"), entry.entry_id)
+    assert not await async_remove_config_entry_device(hass, entry, group)
+    assert not await async_remove_config_entry_device(hass, entry, gateway)
+    assert await async_remove_config_entry_device(hass, entry, unused)

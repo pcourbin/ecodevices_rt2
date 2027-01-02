@@ -2,6 +2,7 @@
 
 DOMAIN = "ecodevices_rt2"
 
+CONF_DEVICE = "device"
 CONF_STATE_CLASS = "state_class"
 CONF_DEVICE_CLASS = "device_class"
 

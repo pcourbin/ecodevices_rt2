@@ -10,6 +10,7 @@ from homeassistant.util import slugify
 from pyecodevices_rt2 import EcoDevicesRT2
 
 from .const import CONF_COMPONENT
+from .const import CONF_DEVICE
 from .const import CONF_ID
 from .const import CONF_SUBPOST_ID
 from .const import CONF_TYPE
@@ -49,9 +50,11 @@ class EcoDevicesRT2Device(CoordinatorEntity):
 
         self._attr_unique_id = "_".join([DOMAIN, self.ecort2.host, self._component, slugify(self._attr_name)])
 
+        # Entries sharing the same "device" value are grouped into one device
+        device_name = device_config.get(CONF_DEVICE) or device_config[CONF_NAME]
         device_info = DeviceInfo(
-            identifiers={(DOMAIN, slugify(device_config[CONF_NAME]))},
-            name=device_config[CONF_NAME],
+            identifiers={(DOMAIN, slugify(device_name))},
+            name=device_name,
             manufacturer="GCE",
             model="Ecodevices RT2",
             configuration_url=self._configuration_url,
